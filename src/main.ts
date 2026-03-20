@@ -54,7 +54,7 @@ export function initApp(): void {
           <!-- 右上角图片 -->
           <div class="relative animate-fadeInUp flex-shrink-0" style="animation-delay: 0.15s;">
             <img 
-              src="https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2F%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20260318092226_144_4.jpg&nonce=f306b66b-2fdd-4396-804c-eb0ae8cd3811&project_id=7619178717092560932&sign=248a805e448ac53666833ef7da5a50ec7079fee80aae439505dbf42dde014251" 
+              src="https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2Fdf02352770c926af4625642442f3984e.jpg&nonce=d15b88f9-ded2-4784-8748-c2f3a6def573&project_id=7619178717092560932&sign=40fd6a2853d2f2efcccb64c89eb2e9c51132365ca3b1b436d118f6df987ad9cc" 
               alt="北交所打新" 
               class="w-20 h-20 object-contain rounded-xl"
               style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
