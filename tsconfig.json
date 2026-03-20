@@ -13,5 +13,6 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "server"]
+  "include": ["src", "server"],
+  "exclude": ["src/storage/database"]
 }

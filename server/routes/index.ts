@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getSupabaseClient } from '../src/storage/database/supabase-client';
 
 const router = Router();
 
@@ -28,29 +29,190 @@ router.get('/api/health', (req, res) => {
   });
 });
 
+// ==================== 工作流配置管理 ====================
+
+// 获取工作流配置列表
+router.get('/api/workflow/configs', async (req, res) => {
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from('workflow_configs')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('[Workflow Configs] Error:', error);
+      return res.status(500).json({ error: '获取配置失败' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Workflow Configs] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '获取配置失败' });
+  }
+});
+
+// 获取单个工作流配置
+router.get('/api/workflow/configs/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from('workflow_configs')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) {
+      console.error('[Workflow Config] Error:', error);
+      return res.status(404).json({ error: '配置不存在' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Workflow Config] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '获取配置失败' });
+  }
+});
+
+// 创建工作流配置
+router.post('/api/workflow/configs', async (req, res) => {
+  try {
+    const { name, apiKey, workflowId, description } = req.body;
+
+    if (!name || !apiKey || !workflowId) {
+      return res.status(400).json({ error: '缺少必要参数' });
+    }
+
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from('workflow_configs')
+      .insert({
+        name,
+        api_key: apiKey,
+        workflow_id: workflowId,
+        description: description || '',
+        is_active: true,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error('[Create Workflow Config] Error:', error);
+      return res.status(500).json({ error: '创建配置失败' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Create Workflow Config] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '创建配置失败' });
+  }
+});
+
+// 更新工作流配置
+router.put('/api/workflow/configs/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, apiKey, workflowId, description, isActive } = req.body;
+
+    const client = getSupabaseClient();
+    const updateData: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    
+    if (name) updateData.name = name;
+    if (apiKey) updateData.api_key = apiKey;
+    if (workflowId) updateData.workflow_id = workflowId;
+    if (description !== undefined) updateData.description = description;
+    if (isActive !== undefined) updateData.is_active = isActive;
+
+    const { data, error } = await client
+      .from('workflow_configs')
+      .update(updateData)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('[Update Workflow Config] Error:', error);
+      return res.status(500).json({ error: '更新配置失败' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Update Workflow Config] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '更新配置失败' });
+  }
+});
+
+// 删除工作流配置
+router.delete('/api/workflow/configs/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const client = getSupabaseClient();
+    const { error } = await client
+      .from('workflow_configs')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('[Delete Workflow Config] Error:', error);
+      return res.status(500).json({ error: '删除配置失败' });
+    }
+
+    res.json({ success: true, message: '配置已删除' });
+  } catch (error) {
+    console.error('[Delete Workflow Config] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '删除配置失败' });
+  }
+});
+
+// ==================== 工作流执行 ====================
+
 // 扣子工作流调用接口
 router.post('/api/workflow/run', async (req, res) => {
   try {
-    const { current_date, api_key, workflow_id } = req.body;
+    const { current_date, api_key, workflow_id, config_id } = req.body;
 
-    // 验证参数
-    if (!current_date || !api_key || !workflow_id) {
-      return res.status(400).json({
-        error: '缺少必要参数：current_date, api_key, workflow_id',
-      });
+    let apiKey = api_key;
+    let workflowId = workflow_id;
+
+    // 如果提供了config_id，从数据库读取配置
+    if (config_id) {
+      const client = getSupabaseClient();
+      const { data: config, error } = await client
+        .from('workflow_configs')
+        .select('*')
+        .eq('id', config_id)
+        .eq('is_active', true)
+        .single();
+
+      if (error || !config) {
+        return res.status(404).json({ error: '配置不存在或未启用' });
+      }
+
+      apiKey = config.api_key;
+      workflowId = config.workflow_id;
     }
 
-    console.log(`[Workflow] Calling workflow ${workflow_id} with date: ${current_date}`);
+    // 验证参数
+    if (!current_date) {
+      return res.status(400).json({ error: '缺少必要参数：current_date' });
+    }
+
+    if (!apiKey || !workflowId) {
+      return res.status(400).json({ error: '缺少API Key或Workflow ID，请提供或先创建配置' });
+    }
+
+    console.log(`[Workflow] Calling workflow ${workflowId} with date: ${current_date}`);
 
     // 调用扣子工作流API
     const response = await fetch('https://api.coze.cn/v1/workflow/run', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${api_key}`,
+        'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        workflow_id: workflow_id,
+        workflow_id: workflowId,
         parameters: {
           input: {
             current_date: current_date,
@@ -81,6 +243,85 @@ router.post('/api/workflow/run', async (req, res) => {
     res.status(500).json({
       error: error instanceof Error ? error.message : '工作流调用失败',
     });
+  }
+});
+
+// ==================== 公告历史管理 ====================
+
+// 获取公告历史列表
+router.get('/api/announcements', async (req, res) => {
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from('announcements')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(20);
+
+    if (error) {
+      console.error('[Announcements] Error:', error);
+      return res.status(500).json({ error: '获取公告历史失败' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Announcements] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '获取公告历史失败' });
+  }
+});
+
+// 保存公告
+router.post('/api/announcements', async (req, res) => {
+  try {
+    const { content, markdownContent, currentDate } = req.body;
+
+    if (!content || !markdownContent || !currentDate) {
+      return res.status(400).json({ error: '缺少必要参数' });
+    }
+
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from('announcements')
+      .insert({
+        content,
+        markdown_content: markdownContent,
+        current_date: currentDate,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error('[Save Announcement] Error:', error);
+      return res.status(500).json({ error: '保存公告失败' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Save Announcement] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '保存公告失败' });
+  }
+});
+
+// 获取最新公告
+router.get('/api/announcements/latest', async (req, res) => {
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from('announcements')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .single();
+
+    if (error) {
+      console.error('[Latest Announcement] Error:', error);
+      return res.status(404).json({ error: '暂无公告' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Latest Announcement] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '获取公告失败' });
   }
 });
 
