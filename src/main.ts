@@ -162,39 +162,6 @@ export function initApp(): void {
             </p>
           </div>
 
-          <!-- 底部交互引导区 -->
-          <div class="px-6 pb-6">
-            <button class="w-full p-4 rounded-2xl interactive-btn cursor-pointer border-2 border-transparent hover:border-blue-200 transition-all" style="background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                  <!-- 下载图标 -->
-                  <div class="w-12 h-12 rounded-xl flex items-center justify-center mr-3 shadow-md" style="background: linear-gradient(135deg, #2D7DD2 0%, #1976D2 100%);">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                      <polyline points="7 10 12 15 17 10"/>
-                      <line x1="12" y1="15" x2="12" y2="3"/>
-                    </svg>
-                  </div>
-                  <div class="flex-1 text-left">
-                    <p class="text-base font-bold mb-0.5" style="color: #1565C0;">
-                      点发送即用
-                    </p>
-                    <p class="text-sm" style="color: #64B5F6;">
-                      让每一次触达都精准有力
-                    </p>
-                  </div>
-                </div>
-                
-                <!-- 右箭头 -->
-                <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background: rgba(45, 125, 210, 0.1);">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2D7DD2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="9 18 15 12 9 6"/>
-                  </svg>
-                </div>
-              </div>
-            </button>
-          </div>
-
         </div>
       </main>
 
@@ -212,17 +179,4 @@ export function initApp(): void {
     </div>
   `;
 
-  // 添加交互事件
-  const btn = app.querySelector('.interactive-btn');
-  if (btn) {
-    btn.addEventListener('click', () => {
-      // 点击动画反馈
-      btn.classList.add('animate-pulse-subtle');
-      setTimeout(() => {
-        btn.classList.remove('animate-pulse-subtle');
-        // 这里可以添加实际的下载或分享逻辑
-        alert('功能开发中，即将为您发送营销素材...');
-      }, 300);
-    });
-  }
 }
