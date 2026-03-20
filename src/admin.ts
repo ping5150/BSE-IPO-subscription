@@ -74,6 +74,15 @@ export function initAdmin(): void {
               </div>
             </div>
             <div class="flex items-center gap-3">
+              <button 
+                id="showHistoryBtn"
+                class="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-all"
+              >
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                历史记录
+              </button>
               <a href="/?view=front" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
                 查看前台页面 →
               </a>
@@ -266,6 +275,31 @@ export function initAdmin(): void {
 
         </div>
       </main>
+
+      <!-- 历史记录模态框 -->
+      <div id="historyModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeHistoryModal()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-2xl bg-white shadow-2xl overflow-hidden">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
+            <div class="flex items-center">
+              <div class="w-1 h-5 bg-purple-500 rounded-full mr-3"></div>
+              <h2 class="text-lg font-semibold text-gray-800">历史记录</h2>
+            </div>
+            <button 
+              onclick="closeHistoryModal()"
+              class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <div id="historyList" class="p-6 overflow-y-auto" style="height: calc(100vh - 73px);">
+            <div class="text-center text-gray-400 py-8">加载中...</div>
+          </div>
+        </div>
+      </div>
+
     </div>
   `;
 
@@ -284,6 +318,7 @@ export function initAdmin(): void {
   const saveConfigText = document.getElementById('saveConfigText') as HTMLSpanElement;
   const addConfigBtn = document.getElementById('addConfigBtn') as HTMLButtonElement;
   const configList = document.getElementById('configList') as HTMLDivElement;
+  const showHistoryBtn = document.getElementById('showHistoryBtn') as HTMLButtonElement;
 
   let currentConfigId: number | null = null;
   let configs: WorkflowConfig[] = [];
@@ -303,6 +338,111 @@ export function initAdmin(): void {
   function hideStatus() {
     statusMessage.classList.add('hidden');
   }
+
+  // ==================== 历史记录管理 ====================
+
+  // 显示历史记录模态框
+  function showHistoryModal() {
+    const modal = document.getElementById('historyModal') as HTMLDivElement;
+    modal.classList.remove('hidden');
+    loadHistory();
+  }
+
+  // 关闭历史记录模态框
+  function closeHistoryModal() {
+    const modal = document.getElementById('historyModal') as HTMLDivElement;
+    modal.classList.add('hidden');
+  }
+
+  // 加载历史记录
+  async function loadHistory() {
+    const historyList = document.getElementById('historyList') as HTMLDivElement;
+    
+    try {
+      const response = await fetch('/api/announcements');
+      const result = await response.json();
+      
+      if (result.success && result.data && result.data.length > 0) {
+        renderHistoryList(result.data);
+      } else {
+        historyList.innerHTML = `
+          <div class="text-center text-gray-400 py-12">
+            <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+            <p>暂无历史记录</p>
+          </div>
+        `;
+      }
+    } catch (error) {
+      historyList.innerHTML = `
+        <div class="text-center text-red-400 py-12">
+          <p>加载失败，请重试</p>
+        </div>
+      `;
+    }
+  }
+
+  // 渲染历史记录列表
+  function renderHistoryList(records: any[]) {
+    const historyList = document.getElementById('historyList') as HTMLDivElement;
+    
+    historyList.innerHTML = records.map((record, index) => `
+      <div class="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-all">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 text-sm font-semibold mr-3">
+              ${index + 1}
+            </span>
+            <div>
+              <div class="text-sm font-medium text-gray-800">日期: ${record.current_date}</div>
+              <div class="text-xs text-gray-500">${new Date(record.created_at).toLocaleString('zh-CN')}</div>
+            </div>
+          </div>
+          <button 
+            onclick="viewHistoryDetail(${index})"
+            class="text-sm text-blue-600 hover:text-blue-700 font-medium"
+          >
+            查看详情 →
+          </button>
+        </div>
+        <div class="text-sm text-gray-600 line-clamp-2">
+          ${record.markdown_content ? record.markdown_content.substring(0, 100) + '...' : '无内容'}
+        </div>
+      </div>
+    `).join('');
+
+    // 存储记录供详情查看
+    (window as any).historyRecords = records;
+    (window as any).viewHistoryDetail = (idx: number) => {
+      const record = records[idx];
+      if (record && record.markdown_content) {
+        outputContent.value = record.markdown_content;
+        closeHistoryModal();
+        showStatus('已加载历史记录', 'success');
+      }
+    };
+  }
+
+  // 保存历史记录
+  async function saveHistory(markdownContent: string, currentDate: string) {
+    try {
+      await fetch('/api/announcements', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          content: markdownContent,
+          markdownContent: markdownContent,
+          currentDate: currentDate,
+        }),
+      });
+    } catch (error) {
+      console.error('保存历史记录失败:', error);
+    }
+  }
+
+  // ==================== 配置管理 ====================
+
 
   // 加载配置列表
   async function loadConfigs() {
@@ -535,6 +675,9 @@ export function initAdmin(): void {
         outputContent.value = workflowResult.markdown_content;
         showStatus('工作流执行成功！', 'success');
         copyButton.disabled = false;
+        
+        // 保存历史记录
+        await saveHistory(workflowResult.markdown_content, currentDate);
       } else {
         outputContent.value = JSON.stringify(workflowResult, null, 2);
         showStatus('工作流执行成功，但未找到 markdown_content', 'success');
@@ -570,6 +713,12 @@ export function initAdmin(): void {
 
   // 初始化加载配置
   loadConfigs();
+
+  // 历史记录按钮事件
+  showHistoryBtn.addEventListener('click', showHistoryModal);
+
+  // 添加全局函数供 onclick 调用
+  (window as any).closeHistoryModal = closeHistoryModal;
 }
 
 initAdmin();
