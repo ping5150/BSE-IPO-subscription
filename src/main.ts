@@ -50,22 +50,22 @@ export function initApp(): void {
           <h1 class="text-white text-2xl font-bold whitespace-nowrap animate-fadeInUp">
             北交所打新公告
           </h1>
-          
-          <!-- 右上角图片 -->
-          <div class="relative animate-fadeInUp flex-shrink-0" style="animation-delay: 0.15s;">
-            <img 
-              src="https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2Fdf02352770c926af4625642442f3984e.jpg&nonce=d15b88f9-ded2-4784-8748-c2f3a6def573&project_id=7619178717092560932&sign=40fd6a2853d2f2efcccb64c89eb2e9c51132365ca3b1b436d118f6df987ad9cc" 
-              alt="北交所打新" 
-              class="w-20 h-20 object-contain rounded-xl"
-              style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
-            />
-          </div>
         </div>
       </header>
 
       <!-- 中部核心内容区 -->
-      <main class="flex-1 px-5 pb-6 z-10">
-        <div class="bg-white rounded-2xl overflow-hidden shadow-lg animate-slideDown">
+      <main class="flex-1 px-5 pb-6 z-10 relative">
+        <div class="bg-white rounded-2xl overflow-hidden shadow-lg animate-slideDown relative">
+          <!-- 右侧图片 - 底部与白色卡片顶部对齐 -->
+          <div class="absolute right-6 z-30" style="bottom: 100%; height: 120px; margin-bottom: -1px;">
+            <img 
+              src="https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2F%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20260320125846_16_466.png&nonce=124393b9-168f-4d64-b517-2f943490e4cf&project_id=7619178717092560932&sign=a94c4b7db17ac142ac2963eba1aa70ed4ded2268510c4a1c688529119533d5d8" 
+              alt="北交所打新" 
+              class="h-full w-auto object-contain"
+              style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
+            />
+          </div>
+          
           
           <!-- 日期选择和更新按钮 -->
           <div class="p-5 border-b border-gray-100 bg-gray-50">
@@ -155,7 +155,7 @@ export function initApp(): void {
       <!-- 底部装饰 -->
       <footer class="px-6 pb-6 text-center z-10">
         <p class="text-blue-200 text-xs">
-          © 2025 金融营销工具平台
+          © 2025 军师子牙
         </p>
       </footer>
 
