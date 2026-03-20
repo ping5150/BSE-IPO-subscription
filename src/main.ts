@@ -320,7 +320,7 @@ export function initApp(): void {
         return;
       }
 
-      showStatus('正在调用工作流...', 'info');
+      showStatus('正在调用智能体，查询最新打新数据，稍等1-2分钟...', 'info');
 
       // 调用工作流API
       const response = await fetch('/api/workflow/run', {
