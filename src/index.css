@@ -13,9 +13,13 @@ body {
     'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+/* 前台页面背景 */
+#app > div:first-child:not(.min-h-screen\.bg-gray-50) {
+  background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
 }
 
 /* 移动端适配 */
@@ -23,13 +27,18 @@ body {
   body {
     display: flex;
     justify-content: center;
-    background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
   }
   
   #app {
     max-width: 414px;
     box-shadow: 0 0 60px rgba(59, 130, 246, 0.3);
     border-radius: 0;
+  }
+  
+  /* 后台管理页面不限制宽度 */
+  #app:has(.bg-gray-50) {
+    max-width: none;
+    box-shadow: none;
   }
 }
 
@@ -73,4 +82,35 @@ body {
 /* 平滑过渡 */
 * {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 输入框和文本框样式优化 */
+input[type="date"],
+input[type="text"],
+input[type="password"],
+textarea {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+input[type="date"]:focus,
+input[type="text"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+  outline: none;
+}
+
+/* 按钮悬停效果 */
+button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+/* 复选框和单选框样式 */
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
 }
