@@ -50,6 +50,16 @@ export function initApp(): void {
           <h1 class="text-white text-2xl font-bold whitespace-nowrap animate-fadeInUp">
             北交所打新公告
           </h1>
+          
+          <!-- 右侧图片 - 与标题垂直居中对齐 -->
+          <div class="animate-fadeInUp flex-shrink-0" style="animation-delay: 0.15s;">
+            <img 
+              src="https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2F%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20260320125846_16_466.png&nonce=124393b9-168f-4d64-b517-2f943490e4cf&project_id=7619178717092560932&sign=a94c4b7db17ac142ac2963eba1aa70ed4ded2268510c4a1c688529119533d5d8" 
+              alt="北交所打新" 
+              class="h-16 w-auto object-contain"
+              style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
+            />
+          </div>
         </div>
       </header>
 
