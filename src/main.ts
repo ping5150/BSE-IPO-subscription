@@ -368,4 +368,22 @@ export function initApp(): void {
       updateBtnText.textContent = '更新';
     }
   });
+
+  // 页面加载时自动获取最新公告
+  async function loadLatestAnnouncement() {
+    try {
+      const response = await fetch('/api/announcements/latest');
+      const result = await response.json();
+      
+      if (result.success && result.data && result.data.markdown_content) {
+        renderAnnouncement(result.data.markdown_content);
+      }
+    } catch (error) {
+      // 加载失败时使用默认内容，不显示错误
+      console.log('暂无历史公告，使用默认内容');
+    }
+  }
+
+  // 自动加载最新公告
+  loadLatestAnnouncement();
 }

@@ -5,6 +5,8 @@ import { createServer, type Server } from 'http';
 import express from 'express';
 import router from './routes/index';
 import { setupVite } from './vite';
+import { workflowScheduler } from './scheduler';
+import { getSupabaseClient } from './src/storage/database/supabase-client';
 
 const isDev = process.env.COZE_PROJECT_ENV !== 'PROD';
 const port = parseInt(process.env.PORT || '5000', 10);
@@ -54,9 +56,47 @@ async function startServer(): Promise<Server> {
   server.listen(port, () => {
     console.log(`\n✨ Server running at http://${hostname}:${port}`);
     console.log(`📝 Environment: ${isDev ? 'development' : 'production'}\n`);
+
+    // 初始化定时任务
+    initScheduler();
   });
 
   return server;
+}
+
+/**
+ * 初始化定时任务调度器
+ */
+async function initScheduler() {
+  try {
+    const client = getSupabaseClient();
+    const { data: configs, error } = await client
+      .from('workflow_configs')
+      .select('*')
+      .eq('is_active', true)
+      .limit(1);
+
+    if (error || !configs || configs.length === 0) {
+      console.log('[Scheduler] 未找到有效的工作流配置，跳过定时任务初始化');
+      return;
+    }
+
+    const config = configs[0];
+    const baseUrl = process.env.COZE_PROJECT_DOMAIN_DEFAULT 
+      ? `https://${process.env.COZE_PROJECT_DOMAIN_DEFAULT.replace('https://', '').replace('http://', '')}`
+      : `http://localhost:${port}`;
+
+    workflowScheduler.init({
+      workflowUrl: baseUrl,
+      apiKey: config.api_key,
+      webhookUrl: config.webhook_url || undefined,
+      workflowId: config.workflow_id || undefined,
+    });
+
+    console.log('[Scheduler] 定时任务初始化成功');
+  } catch (error) {
+    console.error('[Scheduler] 初始化失败:', error);
+  }
 }
 
 startServer().catch(err => {

@@ -237,6 +237,25 @@ router.post('/api/workflow/run', async (req, res) => {
       const result = await response.json();
       console.log('[Workflow] Webhook response received:', JSON.stringify(result, null, 2));
 
+      // 自动保存结果到数据库
+      const markdownContent = result.data?.markdown_content || result.markdown_content;
+      if (markdownContent) {
+        try {
+          const client = getSupabaseClient();
+          await client
+            .from('announcements')
+            .insert({
+              content: markdownContent,
+              markdown_content: markdownContent,
+              current_date: current_date,
+            });
+          console.log('[Workflow] Result saved to database');
+        } catch (saveError) {
+          console.error('[Workflow] Failed to save result:', saveError);
+          // 保存失败不影响返回结果
+        }
+      }
+
       return res.json({
         success: true,
         data: result.data || result,
@@ -277,6 +296,25 @@ router.post('/api/workflow/run', async (req, res) => {
 
     const result = await response.json();
     console.log('[Workflow] Response received:', JSON.stringify(result, null, 2));
+
+    // 自动保存结果到数据库
+    const markdownContent = result.data?.markdown_content || result.markdown_content;
+    if (markdownContent) {
+      try {
+        const client = getSupabaseClient();
+        await client
+          .from('announcements')
+          .insert({
+            content: markdownContent,
+            markdown_content: markdownContent,
+            current_date: current_date,
+          });
+        console.log('[Workflow] Result saved to database');
+      } catch (saveError) {
+        console.error('[Workflow] Failed to save result:', saveError);
+        // 保存失败不影响返回结果
+      }
+    }
 
     res.json({
       success: true,
