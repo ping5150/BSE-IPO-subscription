@@ -16,24 +16,18 @@ export function initApp(): void {
       </div>
       
       <!-- 顶部标题区 -->
-      <header class="relative px-6 pt-12 pb-10 z-10">
-        <div class="flex items-start justify-between">
-          <div class="flex-1 pr-4">
-            <h1 class="text-white text-3xl font-bold leading-tight mb-2 animate-fadeInUp">
-              北交所打新公告
-            </h1>
-            <div class="w-16 h-1 bg-blue-300 rounded-full mb-3 animate-fadeInUp" style="animation-delay: 0.1s;"></div>
-            <p class="text-blue-100 text-sm animate-fadeInUp" style="animation-delay: 0.2s;">
-              专业的金融营销工具平台
-            </p>
-          </div>
+      <header class="relative px-6 pt-10 pb-8 z-10">
+        <div class="flex items-center justify-between">
+          <h1 class="text-white text-2xl font-bold whitespace-nowrap animate-fadeInUp">
+            北交所打新公告
+          </h1>
           
           <!-- 右上角图片 -->
           <div class="relative animate-fadeInUp flex-shrink-0" style="animation-delay: 0.15s;">
             <img 
               src="https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2F%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20260318092226_144_4.jpg&nonce=f306b66b-2fdd-4396-804c-eb0ae8cd3811&project_id=7619178717092560932&sign=248a805e448ac53666833ef7da5a50ec7079fee80aae439505dbf42dde014251" 
               alt="北交所打新" 
-              class="w-24 h-24 object-contain rounded-2xl"
+              class="w-20 h-20 object-contain rounded-xl"
               style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
             />
           </div>
