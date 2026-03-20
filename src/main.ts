@@ -51,8 +51,8 @@ export function initApp(): void {
             北交所打新公告
           </h1>
           
-          <!-- 右上角图片 -->
-          <div class="relative animate-fadeInUp flex-shrink-0 flex items-center" style="animation-delay: 0.15s;">
+          <!-- 右上角图片（底部与标题区底部重叠） -->
+          <div class="relative animate-fadeInUp flex-shrink-0 flex items-end" style="animation-delay: 0.15s; margin-bottom: -40px; z-index: 15;">
             <img 
               src="https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2F%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20260320125846_16_466.png&nonce=124393b9-168f-4d64-b517-2f943490e4cf&project_id=7619178717092560932&sign=a94c4b7db17ac142ac2963eba1aa70ed4ded2268510c4a1c688529119533d5d8" 
               alt="北交所打新" 
