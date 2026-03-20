@@ -101,9 +101,34 @@ export function initApp(): void {
             </div>
             
             <div id="stockList" class="space-y-4 text-sm">
-              <!-- 默认内容或动态加载 -->
-              <div class="text-center text-gray-400 py-8">
-                <p>点击"更新"按钮获取最新公告</p>
+              <!-- 默认内容 -->
+              <div class="bg-blue-50 rounded-xl p-4">
+                <div class="flex items-center mb-2">
+                  <span class="inline-block bg-blue-500 text-white text-xs px-2 py-1 rounded-md font-medium">周一</span>
+                  <span class="ml-2 font-semibold text-gray-800">悦龙科技</span>
+                </div>
+                <p class="text-gray-600 text-xs mb-2">920188 · 2026年3月16日 申购</p>
+                <div class="flex items-center text-sm space-x-4">
+                  <span class="text-gray-700">
+                    <span class="text-blue-600">💰</span> 预测门槛 <span class="font-medium text-gray-900">1347.8 万元</span>
+                  </span>
+                </div>
+              </div>
+              
+              <div class="bg-blue-50 rounded-xl p-4">
+                <div class="flex items-center mb-2">
+                  <span class="inline-block bg-blue-500 text-white text-xs px-2 py-1 rounded-md font-medium">周一</span>
+                  <span class="ml-2 font-semibold text-gray-800">隆源股份</span>
+                </div>
+                <p class="text-gray-600 text-xs mb-2">920055 · 2026年3月23日 申购</p>
+                <div class="flex items-center text-sm space-x-4">
+                  <span class="text-gray-700">
+                    <span class="text-blue-600">💰</span> 顶格 <span class="font-medium text-gray-900">1889.55 万元</span>
+                  </span>
+                  <span class="text-gray-700">
+                    <span class="text-blue-600">💰</span> 预测门槛 <span class="font-medium text-gray-900">588 - 627 万元</span>
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -119,7 +144,7 @@ export function initApp(): void {
             </div>
             <div id="tipsContent" class="bg-amber-50 rounded-xl p-4">
               <p class="text-sm text-gray-700 leading-relaxed">
-                本周2次打新，周五无资金解冻
+                近期 2 次打新，请提前备好资金
               </p>
             </div>
           </div>
