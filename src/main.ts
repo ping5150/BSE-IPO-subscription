@@ -16,6 +16,10 @@ export function initApp(): void {
     return;
   }
 
+  // 获取今天的日期
+  const today = new Date();
+  const defaultDate = today.toISOString().split('T')[0];
+
   // 前台页面（只有view=front时才显示）
   app.innerHTML = `
     <div class="min-h-screen flex flex-col relative overflow-hidden" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
@@ -41,7 +45,7 @@ export function initApp(): void {
       </div>
       
       <!-- 顶部标题区 -->
-      <header class="relative px-6 pt-10 pb-8 z-10">
+      <header class="relative px-6 pt-10 pb-6 z-10">
         <div class="flex items-center justify-between">
           <h1 class="text-white text-2xl font-bold whitespace-nowrap animate-fadeInUp">
             北交所打新公告
@@ -60,49 +64,46 @@ export function initApp(): void {
       </header>
 
       <!-- 中部核心内容区 -->
-      <main class="flex-1 px-5 pb-8 z-10">
+      <main class="flex-1 px-5 pb-6 z-10">
         <div class="bg-white rounded-2xl overflow-hidden shadow-lg animate-slideDown">
           
+          <!-- 日期选择和更新按钮 -->
+          <div class="p-5 border-b border-gray-100 bg-gray-50">
+            <div class="flex items-center gap-3">
+              <div class="flex-1">
+                <label class="block text-xs text-gray-500 mb-1">选择日期</label>
+                <input 
+                  type="date" 
+                  id="currentDate" 
+                  value="${defaultDate}"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900"
+                />
+              </div>
+              <button 
+                id="updateBtn"
+                class="mt-4 px-5 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-medium rounded-lg transition-all shadow-md hover:shadow-lg flex items-center"
+              >
+                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                <span id="updateBtnText">更新</span>
+              </button>
+            </div>
+            <!-- 状态提示 -->
+            <div id="statusMessage" class="hidden mt-3 p-2 rounded-lg text-xs"></div>
+          </div>
+
           <!-- 公告内容 -->
-          <div class="p-6">
+          <div id="announcementContent" class="p-6">
             <div class="flex items-center mb-5">
               <div class="w-1 h-6 rounded-full bg-blue-500"></div>
               <h2 class="text-lg font-bold ml-3 text-gray-800">📌本周公告</h2>
             </div>
             
-            <div class="space-y-4 text-sm">
-              <!-- 周2公告 -->
-              <div class="bg-blue-50 rounded-xl p-4">
-                <div class="flex items-center mb-2">
-                  <span class="inline-block bg-blue-500 text-white text-xs px-2 py-1 rounded-md font-medium">周2️⃣</span>
-                  <span class="ml-2 font-semibold text-gray-800">海菲曼</span>
-                </div>
-                <p class="text-gray-600 text-xs mb-2">920183 · 2/24周二申购 · 2/26周四解冻</p>
-                <div class="flex items-center text-sm space-x-4">
-                  <span class="text-gray-700">
-                    <span class="text-blue-600">💰</span> 顶格 <span class="font-medium text-gray-900">933.66万</span>
-                  </span>
-                  <span class="text-gray-700">
-                    <span class="text-blue-600">💰</span> 门槛 <span class="font-medium text-gray-900">850万</span>
-                  </span>
-                </div>
-              </div>
-              
-              <!-- 周4公告 -->
-              <div class="bg-blue-50 rounded-xl p-4">
-                <div class="flex items-center mb-2">
-                  <span class="inline-block bg-blue-500 text-white text-xs px-2 py-1 rounded-md font-medium">周4️⃣</span>
-                  <span class="ml-2 font-semibold text-gray-800">觅睿科技</span>
-                </div>
-                <p class="text-gray-600 text-xs mb-2">920036 · 2/26周四申购 · 3/2下周一解冻</p>
-                <div class="flex items-center text-sm space-x-4">
-                  <span class="text-gray-700">
-                    <span class="text-blue-600">💰</span> 顶格 <span class="font-medium text-gray-900">1317.5万</span>
-                  </span>
-                  <span class="text-gray-700">
-                    <span class="text-blue-600">💰</span> 门槛 <span class="font-medium text-gray-900">700万</span>
-                  </span>
-                </div>
+            <div id="stockList" class="space-y-4 text-sm">
+              <!-- 默认内容或动态加载 -->
+              <div class="text-center text-gray-400 py-8">
+                <p>点击"更新"按钮获取最新公告</p>
               </div>
             </div>
           </div>
@@ -116,7 +117,7 @@ export function initApp(): void {
               <div class="w-1 h-6 rounded-full bg-amber-400"></div>
               <h2 class="text-lg font-bold ml-3 text-gray-800">温馨提示</h2>
             </div>
-            <div class="bg-amber-50 rounded-xl p-4">
+            <div id="tipsContent" class="bg-amber-50 rounded-xl p-4">
               <p class="text-sm text-gray-700 leading-relaxed">
                 本周2次打新，周五无资金解冻
               </p>
@@ -136,4 +137,210 @@ export function initApp(): void {
     </div>
   `;
 
+  // 添加交互事件
+  const updateBtn = document.getElementById('updateBtn') as HTMLButtonElement;
+  const updateBtnText = document.getElementById('updateBtnText') as HTMLSpanElement;
+  const currentDateInput = document.getElementById('currentDate') as HTMLInputElement;
+  const stockList = document.getElementById('stockList') as HTMLDivElement;
+  const tipsContent = document.getElementById('tipsContent') as HTMLDivElement;
+  const statusMessage = document.getElementById('statusMessage') as HTMLDivElement;
+
+  // 显示状态消息
+  function showStatus(message: string, type: 'success' | 'error' | 'info') {
+    statusMessage.textContent = message;
+    statusMessage.className = `mt-3 p-2 rounded-lg text-xs ${
+      type === 'success' ? 'bg-green-50 text-green-700 border border-green-200' :
+      type === 'error' ? 'bg-red-50 text-red-700 border border-red-200' :
+      'bg-blue-50 text-blue-700 border border-blue-200'
+    }`;
+    statusMessage.classList.remove('hidden');
+  }
+
+  // 隐藏状态消息
+  function hideStatus() {
+    statusMessage.classList.add('hidden');
+  }
+
+  // 渲染公告内容
+  function renderAnnouncement(markdownContent: string) {
+    // 解析markdown内容
+    const lines = markdownContent.split('\n');
+    let stocks: Array<{
+      weekday: string;
+      name: string;
+      code: string;
+      date: string;
+      maxAmount: string;
+      threshold: string;
+    }> = [];
+    
+    // 简单解析逻辑
+    const stockRegex = /(周[一二三四五六日])：(.+?)\((\d+),\s*(.+?)\s*申购\)/g;
+    let match;
+    
+    while ((match = stockRegex.exec(markdownContent)) !== null) {
+      stocks.push({
+        weekday: match[1],
+        name: match[2],
+        code: match[3],
+        date: match[4],
+        maxAmount: '',
+        threshold: ''
+      });
+    }
+
+    // 提取金额信息
+    const amountLines = lines.filter(line => line.includes('顶格申购金额') || line.includes('门槛金额') || line.includes('预测门槛金额'));
+    let stockIndex = -1;
+    amountLines.forEach(line => {
+      if (line.includes('顶格申购金额')) {
+        stockIndex++;
+        if (stocks[stockIndex]) {
+          const amount = line.match(/顶格申购金额\s*([\d.]+万元?)/);
+          if (amount) stocks[stockIndex].maxAmount = amount[1];
+        }
+      } else if (line.includes('门槛金额') || line.includes('预测门槛金额')) {
+        if (stockIndex >= 0 && stocks[stockIndex]) {
+          const amount = line.match(/门槛金额\s*([\d\s\-–]+万元?)/);
+          if (amount) stocks[stockIndex].threshold = amount[1];
+        }
+      }
+    });
+
+    // 渲染股票列表
+    if (stocks.length > 0) {
+      stockList.innerHTML = stocks.map((stock, index) => `
+        <div class="bg-blue-50 rounded-xl p-4">
+          <div class="flex items-center mb-2">
+            <span class="inline-block bg-blue-500 text-white text-xs px-2 py-1 rounded-md font-medium">${stock.weekday}</span>
+            <span class="ml-2 font-semibold text-gray-800">${stock.name}</span>
+          </div>
+          <p class="text-gray-600 text-xs mb-2">${stock.code} · ${stock.date} 申购</p>
+          <div class="flex items-center text-sm space-x-4">
+            ${stock.maxAmount ? `
+            <span class="text-gray-700">
+              <span class="text-blue-600">💰</span> 顶格 <span class="font-medium text-gray-900">${stock.maxAmount}</span>
+            </span>
+            ` : ''}
+            ${stock.threshold ? `
+            <span class="text-gray-700">
+              <span class="text-blue-600">💰</span> 门槛 <span class="font-medium text-gray-900">${stock.threshold}</span>
+            </span>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    } else {
+      // 如果解析失败，显示原始内容
+      stockList.innerHTML = `
+        <div class="bg-gray-50 rounded-xl p-4">
+          <pre class="text-sm text-gray-700 whitespace-pre-wrap">${markdownContent}</pre>
+        </div>
+      `;
+    }
+
+    // 提取温馨提示
+    const tipsMatch = markdownContent.match(/温馨提示[：:](.+?)(?=\n\n|$)/s);
+    if (tipsMatch) {
+      tipsContent.innerHTML = `
+        <p class="text-sm text-gray-700 leading-relaxed">
+          ${tipsMatch[1].trim().replace(/\[.+?\]/g, '')}
+        </p>
+      `;
+    }
+  }
+
+  // 更新按钮点击事件
+  updateBtn.addEventListener('click', async () => {
+    const currentDate = currentDateInput.value;
+
+    if (!currentDate) {
+      showStatus('请选择日期', 'error');
+      return;
+    }
+
+    // 禁用按钮，显示加载状态
+    updateBtn.disabled = true;
+    updateBtnText.textContent = '更新中...';
+    hideStatus();
+    stockList.innerHTML = `
+      <div class="text-center py-8">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-500 border-t-transparent"></div>
+        <p class="text-gray-400 mt-3">正在获取最新公告...</p>
+      </div>
+    `;
+
+    try {
+      // 先尝试从数据库获取配置
+      const configsResponse = await fetch('/api/workflow/configs');
+      const configsResult = await configsResponse.json();
+      
+      let configId: string | undefined;
+      
+      if (configsResult.success && configsResult.data && configsResult.data.length > 0) {
+        // 使用第一个启用的配置
+        const activeConfig = configsResult.data.find((c: { is_active: boolean }) => c.is_active);
+        if (activeConfig) {
+          configId = activeConfig.id;
+        }
+      }
+
+      if (!configId) {
+        showStatus('请先在管理后台配置工作流参数', 'error');
+        stockList.innerHTML = `
+          <div class="text-center text-gray-400 py-8">
+            <p>请先在管理后台配置工作流参数</p>
+          </div>
+        `;
+        return;
+      }
+
+      showStatus('正在调用工作流...', 'info');
+
+      // 调用工作流API
+      const response = await fetch('/api/workflow/run', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          current_date: currentDate,
+          config_id: configId,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || '工作流调用失败');
+      }
+
+      // 提取markdown_content
+      const markdownContent = result.data?.markdown_content;
+      
+      if (markdownContent) {
+        renderAnnouncement(markdownContent);
+        showStatus('更新成功！', 'success');
+      } else {
+        stockList.innerHTML = `
+          <div class="bg-gray-50 rounded-xl p-4">
+            <pre class="text-sm text-gray-700 whitespace-pre-wrap">${JSON.stringify(result.data, null, 2)}</pre>
+          </div>
+        `;
+        showStatus('工作流执行成功，但未找到公告内容', 'success');
+      }
+
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : '未知错误';
+      showStatus(`更新失败: ${errorMessage}`, 'error');
+      stockList.innerHTML = `
+        <div class="text-center text-red-400 py-8">
+          <p>${errorMessage}</p>
+        </div>
+      `;
+    } finally {
+      updateBtn.disabled = false;
+      updateBtnText.textContent = '更新';
+    }
+  });
 }
