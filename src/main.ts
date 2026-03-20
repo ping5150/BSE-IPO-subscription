@@ -108,10 +108,10 @@ export function initApp(): void {
                   <span class="ml-2 font-semibold text-gray-800">悦龙科技</span>
                 </div>
                 <p class="text-gray-600 text-xs mb-2">920188 · 2026年3月16日 申购</p>
-                <div class="flex items-center text-sm space-x-4">
-                  <span class="text-gray-700">
+                <div class="space-y-1.5 text-sm">
+                  <p class="text-gray-700">
                     <span class="text-blue-600">💰</span> 预测门槛 <span class="font-medium text-gray-900">1347.8 万元</span>
-                  </span>
+                  </p>
                 </div>
               </div>
               
@@ -121,13 +121,13 @@ export function initApp(): void {
                   <span class="ml-2 font-semibold text-gray-800">隆源股份</span>
                 </div>
                 <p class="text-gray-600 text-xs mb-2">920055 · 2026年3月23日 申购</p>
-                <div class="flex items-center text-sm space-x-4">
-                  <span class="text-gray-700">
+                <div class="space-y-1.5 text-sm">
+                  <p class="text-gray-700">
                     <span class="text-blue-600">💰</span> 顶格 <span class="font-medium text-gray-900">1889.55 万元</span>
-                  </span>
-                  <span class="text-gray-700">
+                  </p>
+                  <p class="text-gray-700">
                     <span class="text-blue-600">💰</span> 预测门槛 <span class="font-medium text-gray-900">588 - 627 万元</span>
-                  </span>
+                  </p>
                 </div>
               </div>
             </div>
@@ -241,16 +241,16 @@ export function initApp(): void {
             <span class="ml-2 font-semibold text-gray-800">${stock.name}</span>
           </div>
           <p class="text-gray-600 text-xs mb-2">${stock.code} · ${stock.date} 申购</p>
-          <div class="flex items-center text-sm space-x-4">
+          <div class="space-y-1.5 text-sm">
             ${stock.maxAmount ? `
-            <span class="text-gray-700">
+            <p class="text-gray-700">
               <span class="text-blue-600">💰</span> 顶格 <span class="font-medium text-gray-900">${stock.maxAmount}</span>
-            </span>
+            </p>
             ` : ''}
             ${stock.threshold ? `
-            <span class="text-gray-700">
+            <p class="text-gray-700">
               <span class="text-blue-600">💰</span> 门槛 <span class="font-medium text-gray-900">${stock.threshold}</span>
-            </span>
+            </p>
             ` : ''}
           </div>
         </div>
