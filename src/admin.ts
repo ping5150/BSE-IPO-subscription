@@ -4,7 +4,8 @@ interface WorkflowConfig {
   id: number;
   name: string;
   api_key: string;
-  workflow_id: string;
+  workflow_id?: string;
+  webhook_url?: string;
   description: string;
   is_active: boolean;
   created_at: string;
@@ -36,8 +37,8 @@ interface WorkflowResponse {
 }
 
 // 默认配置
-const DEFAULT_API_KEY = 'pat_Ex6apUcaqOuM8yLPdVnVAZk6zQRawFDY8eziDZohnjpX0Qq8wlaGF0bFsHhCwIfu';
-const DEFAULT_WORKFLOW_ID = '7616628673734590490';
+const DEFAULT_API_KEY = 'eyJhbGciOiJSUzI1NiIsImtpZCI6ImI4MGIwYzhkLTQzZmYtNDgwYS04Y2VkLWU1ZmNkYjNlN2JkNCJ9.eyJpc3MiOiJodHRwczovL2FwaS5jb3plLmNuIiwiYXVkIjpbIkd0T3ZOWVBkU2xPd005Q2I3U0c5eUlKZmVQNmp1V2pLIl0sImV4cCI6ODIxMDI2Njg3Njc5OSwiaWF0IjoxNzczOTg4NDQzLCJzdWIiOiJzcGlmZmU6Ly9hcGkuY296ZS5jbi93b3JrbG9hZF9pZGVudGl0eS9pZDo3NjE2NjMwMjcxNzcyNzIxMjAyIiwic3JjIjoiaW5ib3VuZF9hdXRoX2FjY2Vzc190b2tlbl9pZDo3NjE5MjIyMzQ3ODExMTI3MzM0In0.e1scTqRdB-9QfACajQr7m4NOmtxL2Gvh7Fit1bWghcvspaiofcHVqkM6NZy6K1tMTl1iMLPikPMv9gCMXQvS2ymxp-S5xfkciAlLnFhIjYDRYBDpa5HVmRInIKdCw0XsPWoESljvJ0e4fLyfJFfVLqhXuO-ivTmwkFMQMbU-aEWUC7Q7ImWmzqe5m7sSqJOY-FP3rZhpqeYHCwq9X_SkhtAktRvemb6bn0BzBHg7RMRkvJg7_rv4EK1U6gSE_r83v8mqXw0usNbn3wiHIVmyEvL86u3li4jPG6bGeSKkvMyHAVQ7xWcNT2GO5Oc-wY503i7Yq-gW1kD0OyfoSdc_4A';
+const DEFAULT_WEBHOOK_URL = 'https://fdw99xk8j4.coze.site/run';
 
 export function initAdmin(): void {
   const app = document.getElementById('app');
@@ -151,14 +152,14 @@ export function initAdmin(): void {
                 </div>
 
                 <div>
-                  <label for="workflowId" class="block text-sm font-medium text-gray-700 mb-2">
-                    Workflow ID
+                  <label for="webhookUrl" class="block text-sm font-medium text-gray-700 mb-2">
+                    Webhook URL
                   </label>
                   <input 
                     type="text" 
-                    id="workflowId" 
-                    placeholder="请输入工作流 ID"
-                    value="${DEFAULT_WORKFLOW_ID}"
+                    id="webhookUrl" 
+                    placeholder="请输入工作流 Webhook URL"
+                    value="${DEFAULT_WEBHOOK_URL}"
                     class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
                   />
                 </div>
@@ -274,7 +275,7 @@ export function initAdmin(): void {
   const currentDateInput = document.getElementById('currentDate') as HTMLInputElement;
   const configNameInput = document.getElementById('configName') as HTMLInputElement;
   const apiKeyInput = document.getElementById('apiKey') as HTMLInputElement;
-  const workflowIdInput = document.getElementById('workflowId') as HTMLInputElement;
+  const webhookUrlInput = document.getElementById('webhookUrl') as HTMLInputElement;
   const descriptionInput = document.getElementById('description') as HTMLInputElement;
   const outputContent = document.getElementById('outputContent') as HTMLTextAreaElement;
   const statusMessage = document.getElementById('statusMessage') as HTMLDivElement;
@@ -334,7 +335,7 @@ export function initAdmin(): void {
           </div>
           <div class="flex-1">
             <div class="font-medium text-gray-800 text-sm">${config.name}</div>
-            <div class="text-xs text-gray-500">ID: ${config.workflow_id}</div>
+            <div class="text-xs text-gray-500">${config.webhook_url ? 'Webhook' : 'ID: ' + config.workflow_id}</div>
           </div>
         </div>
         <button onclick="deleteConfig(${config.id})" class="text-red-500 hover:text-red-700 text-sm px-2 py-1">
@@ -356,7 +357,7 @@ export function initAdmin(): void {
     currentConfigId = id;
     configNameInput.value = config.name;
     apiKeyInput.value = config.api_key;
-    workflowIdInput.value = config.workflow_id;
+    webhookUrlInput.value = config.webhook_url || config.workflow_id || '';
     descriptionInput.value = config.description || '';
 
     // 激活配置
@@ -391,7 +392,7 @@ export function initAdmin(): void {
           currentConfigId = null;
           configNameInput.value = '';
           apiKeyInput.value = DEFAULT_API_KEY;
-          workflowIdInput.value = DEFAULT_WORKFLOW_ID;
+          webhookUrlInput.value = DEFAULT_WEBHOOK_URL;
           descriptionInput.value = '';
         }
         showStatus('配置已删除', 'success');
@@ -406,7 +407,7 @@ export function initAdmin(): void {
     currentConfigId = null;
     configNameInput.value = '';
     apiKeyInput.value = DEFAULT_API_KEY;
-    workflowIdInput.value = DEFAULT_WORKFLOW_ID;
+    webhookUrlInput.value = DEFAULT_WEBHOOK_URL;
     descriptionInput.value = '';
     configNameInput.focus();
   });
@@ -415,7 +416,7 @@ export function initAdmin(): void {
   saveConfigBtn.addEventListener('click', async () => {
     const name = configNameInput.value.trim();
     const apiKey = apiKeyInput.value.trim();
-    const workflowId = workflowIdInput.value.trim();
+    const webhookUrl = webhookUrlInput.value.trim();
     const description = descriptionInput.value.trim();
 
     if (!name) {
@@ -428,8 +429,8 @@ export function initAdmin(): void {
       return;
     }
 
-    if (!workflowId) {
-      showStatus('请输入 Workflow ID', 'error');
+    if (!webhookUrl) {
+      showStatus('请输入 Webhook URL', 'error');
       return;
     }
 
@@ -449,7 +450,7 @@ export function initAdmin(): void {
         body: JSON.stringify({
           name,
           apiKey,
-          workflowId,
+          webhookUrl,
           description,
           isActive: true,
         }),
@@ -476,7 +477,7 @@ export function initAdmin(): void {
   runButton.addEventListener('click', async () => {
     const currentDate = currentDateInput.value;
     const apiKey = apiKeyInput.value;
-    const workflowId = workflowIdInput.value;
+    const webhookUrl = webhookUrlInput.value;
 
     // 验证输入
     if (!currentDate) {
@@ -489,8 +490,8 @@ export function initAdmin(): void {
       return;
     }
 
-    if (!workflowId) {
-      showStatus('请输入 Workflow ID', 'error');
+    if (!webhookUrl) {
+      showStatus('请输入 Webhook URL', 'error');
       return;
     }
 
@@ -510,7 +511,7 @@ export function initAdmin(): void {
         body.config_id = String(currentConfigId);
       } else {
         body.api_key = apiKey;
-        body.workflow_id = workflowId;
+        body.webhook_url = webhookUrl;
       }
 
       const response = await fetch('/api/workflow/run', {

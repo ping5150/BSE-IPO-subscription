@@ -78,10 +78,14 @@ router.get('/api/workflow/configs/:id', async (req, res) => {
 // 创建工作流配置
 router.post('/api/workflow/configs', async (req, res) => {
   try {
-    const { name, apiKey, workflowId, description } = req.body;
+    const { name, apiKey, workflowId, webhookUrl, description } = req.body;
 
-    if (!name || !apiKey || !workflowId) {
-      return res.status(400).json({ error: '缺少必要参数' });
+    if (!name || !apiKey) {
+      return res.status(400).json({ error: '缺少必要参数：name 和 apiKey' });
+    }
+
+    if (!workflowId && !webhookUrl) {
+      return res.status(400).json({ error: '必须提供 workflowId 或 webhookUrl' });
     }
 
     const client = getSupabaseClient();
@@ -90,7 +94,8 @@ router.post('/api/workflow/configs', async (req, res) => {
       .insert({
         name,
         api_key: apiKey,
-        workflow_id: workflowId,
+        workflow_id: workflowId || null,
+        webhook_url: webhookUrl || null,
         description: description || '',
         is_active: true,
       })
@@ -170,10 +175,11 @@ router.delete('/api/workflow/configs/:id', async (req, res) => {
 // 扣子工作流调用接口
 router.post('/api/workflow/run', async (req, res) => {
   try {
-    const { current_date, api_key, workflow_id, config_id } = req.body;
+    const { current_date, api_key, workflow_id, webhook_url, config_id } = req.body;
 
     let apiKey = api_key;
     let workflowId = workflow_id;
+    let webhookUrl = webhook_url;
 
     // 如果提供了config_id，从数据库读取配置
     if (config_id) {
@@ -191,6 +197,7 @@ router.post('/api/workflow/run', async (req, res) => {
 
       apiKey = config.api_key;
       workflowId = config.workflow_id;
+      webhookUrl = config.webhook_url;
     }
 
     // 验证参数
@@ -198,13 +205,51 @@ router.post('/api/workflow/run', async (req, res) => {
       return res.status(400).json({ error: '缺少必要参数：current_date' });
     }
 
-    if (!apiKey || !workflowId) {
-      return res.status(400).json({ error: '缺少API Key或Workflow ID，请提供或先创建配置' });
+    if (!apiKey) {
+      return res.status(400).json({ error: '缺少API Key' });
+    }
+
+    // 优先使用Webhook方式
+    if (webhookUrl) {
+      console.log(`[Workflow] Calling webhook ${webhookUrl} with date: ${current_date}`);
+      
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          query: '',
+          current_date: current_date,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`[Workflow] Webhook error: ${response.status} - ${errorText}`);
+        return res.status(response.status).json({
+          error: `工作流Webhook调用失败: ${response.status} ${response.statusText}`,
+          details: errorText,
+        });
+      }
+
+      const result = await response.json();
+      console.log('[Workflow] Webhook response received:', JSON.stringify(result, null, 2));
+
+      return res.json({
+        success: true,
+        data: result.data || result,
+      });
+    }
+
+    // 传统方式：使用workflow_id
+    if (!workflowId) {
+      return res.status(400).json({ error: '缺少Workflow ID或Webhook URL' });
     }
 
     console.log(`[Workflow] Calling workflow ${workflowId} with date: ${current_date}`);
 
-    // 调用扣子工作流API
     const response = await fetch('https://api.coze.cn/v1/workflow/run', {
       method: 'POST',
       headers: {
@@ -233,7 +278,6 @@ router.post('/api/workflow/run', async (req, res) => {
     const result = await response.json();
     console.log('[Workflow] Response received:', JSON.stringify(result, null, 2));
 
-    // 返回工作流结果
     res.json({
       success: true,
       data: result.data || result,
