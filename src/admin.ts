@@ -32,6 +32,10 @@ export function initAdmin(): void {
     return;
   }
 
+  // 检查环境
+  const hostname = window.location.hostname;
+  const isProduction = hostname !== 'localhost' && !hostname.includes('dev');
+
   // 获取今天的日期，格式为YYYY-MM-DD
   const today = new Date();
   const defaultDate = today.toISOString().split('T')[0];
@@ -57,9 +61,13 @@ export function initAdmin(): void {
                 <p class="text-sm text-gray-500">北交所打新公告生成</p>
               </div>
             </div>
-            <a href="/" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
-              查看前台页面 →
-            </a>
+            <div class="flex items-center gap-3">
+              ${isProduction ? '' : `
+              <a href="/?isManage=true" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                查看前台页面 →
+              </a>
+              `}
+            </div>
           </div>
         </div>
       </header>

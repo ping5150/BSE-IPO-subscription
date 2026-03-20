@@ -6,8 +6,38 @@ export function initApp(): void {
     return;
   }
 
+  // 检查URL参数和生产环境
+  const urlParams = new URLSearchParams(window.location.search);
+  const isManage = urlParams.get('isManage') === 'true';
+  // 通过判断是否为开发环境（localhost或包含dev关键字）
+  const hostname = window.location.hostname;
+  const isProduction = hostname !== 'localhost' && !hostname.includes('dev');
+  const showAdminEntry = isManage || isProduction;
+
+  // 如果是生产环境且没有isManage参数，重定向到admin.html
+  if (isProduction && !isManage) {
+    window.location.href = '/admin.html';
+    return;
+  }
+
   app.innerHTML = `
     <div class="min-h-screen flex flex-col relative overflow-hidden" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
+      
+      <!-- 管理后台入口按钮 -->
+      ${showAdminEntry ? `
+      <div class="absolute top-4 right-4 z-20">
+        <a 
+          href="/admin.html" 
+          class="inline-flex items-center px-4 py-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white text-sm font-medium rounded-lg transition-all"
+        >
+          <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          管理后台
+        </a>
+      </div>
+      ` : ''}
       
       <!-- 背景装饰元素 -->
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
