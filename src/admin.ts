@@ -1,5 +1,16 @@
 import './index.css';
 
+interface WorkflowConfig {
+  id: number;
+  name: string;
+  api_key: string;
+  workflow_id: string;
+  description: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at?: string;
+}
+
 interface WorkflowResponse {
   formatted_result?: {
     summary?: {
@@ -23,6 +34,10 @@ interface WorkflowResponse {
   markdown_content?: string;
   docx_url?: string;
 }
+
+// 默认配置
+const DEFAULT_API_KEY = 'pat_Ex6apUcaqOuM8yLPdVnVAZk6zQRawFDY8eziDZohnjpX0Qq8wlaGF0bFsHhCwIfu';
+const DEFAULT_WORKFLOW_ID = '7616628673734590490';
 
 export function initAdmin(): void {
   const app = document.getElementById('app');
@@ -70,14 +85,118 @@ export function initAdmin(): void {
       <main class="max-w-6xl mx-auto px-6 py-8">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
-          <!-- 左侧：输入配置 -->
+          <!-- 左侧：配置管理 -->
           <div class="space-y-6">
-            <!-- 输入区 -->
+            
+            <!-- 配置列表 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <div class="w-1 h-5 bg-blue-500 rounded-full mr-3"></div>
+                    <h2 class="text-lg font-semibold text-gray-800">工作流配置</h2>
+                  </div>
+                  <button 
+                    id="addConfigBtn"
+                    class="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                  >
+                    + 新增配置
+                  </button>
+                </div>
+              </div>
+              
+              <div class="p-4">
+                <div id="configList" class="space-y-3">
+                  <!-- 配置列表将动态加载 -->
+                  <div class="text-center text-gray-400 py-4 text-sm">加载中...</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 当前配置 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
+                <div class="flex items-center">
+                  <div class="w-1 h-5 bg-green-500 rounded-full mr-3"></div>
+                  <h2 class="text-lg font-semibold text-gray-800">当前配置</h2>
+                </div>
+              </div>
+              
+              <div class="p-6 space-y-5">
+                <!-- 配置名称 -->
+                <div>
+                  <label for="configName" class="block text-sm font-medium text-gray-700 mb-2">
+                    配置名称
+                  </label>
+                  <input 
+                    type="text" 
+                    id="configName" 
+                    placeholder="例如：生产环境"
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
+                  />
+                </div>
+
+                <!-- API配置 -->
+                <div>
+                  <label for="apiKey" class="block text-sm font-medium text-gray-700 mb-2">
+                    API Key
+                  </label>
+                  <input 
+                    type="password" 
+                    id="apiKey" 
+                    placeholder="请输入扣子 API Key"
+                    value="${DEFAULT_API_KEY}"
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
+                  />
+                </div>
+
+                <div>
+                  <label for="workflowId" class="block text-sm font-medium text-gray-700 mb-2">
+                    Workflow ID
+                  </label>
+                  <input 
+                    type="text" 
+                    id="workflowId" 
+                    placeholder="请输入工作流 ID"
+                    value="${DEFAULT_WORKFLOW_ID}"
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
+                  />
+                </div>
+
+                <div>
+                  <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+                    描述（可选）
+                  </label>
+                  <input 
+                    type="text" 
+                    id="description" 
+                    placeholder="配置描述"
+                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
+                  />
+                </div>
+
+                <!-- 保存配置按钮 -->
+                <button 
+                  id="saveConfigBtn" 
+                  class="w-full py-2.5 px-6 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center"
+                >
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  <span id="saveConfigText">保存配置</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：工作流执行 -->
+          <div class="space-y-6">
+            <!-- 执行配置 -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
               <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
                 <div class="flex items-center">
                   <div class="w-1 h-5 bg-blue-500 rounded-full mr-3"></div>
-                  <h2 class="text-lg font-semibold text-gray-800">输入配置</h2>
+                  <h2 class="text-lg font-semibold text-gray-800">执行工作流</h2>
                 </div>
               </div>
               
@@ -96,76 +215,51 @@ export function initAdmin(): void {
                   <p class="mt-2 text-xs text-gray-500">作为工作流的入参 current_date 的值</p>
                 </div>
 
-                <!-- API配置 -->
-                <div>
-                  <label for="apiKey" class="block text-sm font-medium text-gray-700 mb-2">
-                    API Key
-                  </label>
-                  <input 
-                    type="password" 
-                    id="apiKey" 
-                    placeholder="请输入扣子 API Key"
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
-                  />
-                </div>
-
-                <div>
-                  <label for="workflowId" class="block text-sm font-medium text-gray-700 mb-2">
-                    Workflow ID
-                  </label>
-                  <input 
-                    type="text" 
-                    id="workflowId" 
-                    placeholder="请输入工作流 ID"
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <!-- 启动按钮 -->
-            <button 
-              id="runWorkflow" 
-              class="w-full py-3 px-6 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-              <span id="buttonText">启动工作流</span>
-            </button>
-          </div>
-
-          <!-- 右侧：输出结果 -->
-          <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                  <div class="w-1 h-5 bg-green-500 rounded-full mr-3"></div>
-                  <h2 class="text-lg font-semibold text-gray-800">输出结果</h2>
-                </div>
+                <!-- 启动按钮 -->
                 <button 
-                  id="copyResult" 
-                  class="text-sm text-blue-600 hover:text-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                  disabled
+                  id="runWorkflow" 
+                  class="w-full py-3 px-6 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  复制内容
+                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span id="buttonText">启动工作流</span>
                 </button>
               </div>
             </div>
-            
-            <div class="p-6">
-              <!-- 状态提示 -->
-              <div id="statusMessage" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+
+            <!-- 输出结果 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <div class="w-1 h-5 bg-green-500 rounded-full mr-3"></div>
+                    <h2 class="text-lg font-semibold text-gray-800">输出结果</h2>
+                  </div>
+                  <button 
+                    id="copyResult" 
+                    class="text-sm text-blue-600 hover:text-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                    disabled
+                  >
+                    复制内容
+                  </button>
+                </div>
+              </div>
               
-              <!-- 输出文本区域 -->
-              <textarea 
-                id="outputContent" 
-                rows="16"
-                placeholder="工作流输出结果将显示在这里..."
-                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-700 text-sm font-mono resize-none bg-gray-50"
-                readonly
-              ></textarea>
+              <div class="p-6">
+                <!-- 状态提示 -->
+                <div id="statusMessage" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+                
+                <!-- 输出文本区域 -->
+                <textarea 
+                  id="outputContent" 
+                  rows="12"
+                  placeholder="工作流输出结果将显示在这里..."
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-700 text-sm font-mono resize-none bg-gray-50"
+                  readonly
+                ></textarea>
+              </div>
             </div>
           </div>
 
@@ -178,11 +272,20 @@ export function initAdmin(): void {
   const runButton = document.getElementById('runWorkflow') as HTMLButtonElement;
   const buttonText = document.getElementById('buttonText') as HTMLSpanElement;
   const currentDateInput = document.getElementById('currentDate') as HTMLInputElement;
+  const configNameInput = document.getElementById('configName') as HTMLInputElement;
   const apiKeyInput = document.getElementById('apiKey') as HTMLInputElement;
   const workflowIdInput = document.getElementById('workflowId') as HTMLInputElement;
+  const descriptionInput = document.getElementById('description') as HTMLInputElement;
   const outputContent = document.getElementById('outputContent') as HTMLTextAreaElement;
   const statusMessage = document.getElementById('statusMessage') as HTMLDivElement;
   const copyButton = document.getElementById('copyResult') as HTMLButtonElement;
+  const saveConfigBtn = document.getElementById('saveConfigBtn') as HTMLButtonElement;
+  const saveConfigText = document.getElementById('saveConfigText') as HTMLSpanElement;
+  const addConfigBtn = document.getElementById('addConfigBtn') as HTMLButtonElement;
+  const configList = document.getElementById('configList') as HTMLDivElement;
+
+  let currentConfigId: number | null = null;
+  let configs: WorkflowConfig[] = [];
 
   // 显示状态消息
   function showStatus(message: string, type: 'success' | 'error' | 'info') {
@@ -199,6 +302,175 @@ export function initAdmin(): void {
   function hideStatus() {
     statusMessage.classList.add('hidden');
   }
+
+  // 加载配置列表
+  async function loadConfigs() {
+    try {
+      const response = await fetch('/api/workflow/configs');
+      const result = await response.json();
+      
+      if (result.success) {
+        configs = result.data || [];
+        renderConfigList();
+      }
+    } catch (error) {
+      console.error('加载配置失败:', error);
+      configList.innerHTML = '<div class="text-center text-red-400 py-4 text-sm">加载失败</div>';
+    }
+  }
+
+  // 渲染配置列表
+  function renderConfigList() {
+    if (configs.length === 0) {
+      configList.innerHTML = '<div class="text-center text-gray-400 py-4 text-sm">暂无配置，请先保存配置</div>';
+      return;
+    }
+
+    configList.innerHTML = configs.map(config => `
+      <div class="flex items-center justify-between p-3 rounded-lg border ${config.is_active ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-gray-50'} hover:shadow-sm transition-all cursor-pointer" data-id="${config.id}">
+        <div class="flex items-center flex-1" onclick="selectConfig(${config.id})">
+          <div class="w-8 h-8 rounded-full ${config.is_active ? 'bg-blue-500' : 'bg-gray-400'} flex items-center justify-center text-white text-xs font-bold mr-3">
+            ${config.is_active ? '✓' : config.name.charAt(0)}
+          </div>
+          <div class="flex-1">
+            <div class="font-medium text-gray-800 text-sm">${config.name}</div>
+            <div class="text-xs text-gray-500">ID: ${config.workflow_id}</div>
+          </div>
+        </div>
+        <button onclick="deleteConfig(${config.id})" class="text-red-500 hover:text-red-700 text-sm px-2 py-1">
+          删除
+        </button>
+      </div>
+    `).join('');
+
+    // 添加全局函数
+    (window as any).selectConfig = selectConfig;
+    (window as any).deleteConfig = deleteConfig;
+  }
+
+  // 选择配置
+  async function selectConfig(id: number) {
+    const config = configs.find(c => c.id === id);
+    if (!config) return;
+
+    currentConfigId = id;
+    configNameInput.value = config.name;
+    apiKeyInput.value = config.api_key;
+    workflowIdInput.value = config.workflow_id;
+    descriptionInput.value = config.description || '';
+
+    // 激活配置
+    try {
+      await fetch(`/api/workflow/configs/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: true }),
+      });
+      
+      // 重新加载列表
+      await loadConfigs();
+      showStatus('已切换到配置: ' + config.name, 'success');
+    } catch (error) {
+      console.error('激活配置失败:', error);
+    }
+  }
+
+  // 删除配置
+  async function deleteConfig(id: number) {
+    if (!confirm('确定要删除此配置吗？')) return;
+
+    try {
+      const response = await fetch(`/api/workflow/configs/${id}`, {
+        method: 'DELETE',
+      });
+
+      const result = await response.json();
+      if (result.success) {
+        await loadConfigs();
+        if (currentConfigId === id) {
+          currentConfigId = null;
+          configNameInput.value = '';
+          apiKeyInput.value = DEFAULT_API_KEY;
+          workflowIdInput.value = DEFAULT_WORKFLOW_ID;
+          descriptionInput.value = '';
+        }
+        showStatus('配置已删除', 'success');
+      }
+    } catch (error) {
+      showStatus('删除失败', 'error');
+    }
+  }
+
+  // 新增配置
+  addConfigBtn.addEventListener('click', () => {
+    currentConfigId = null;
+    configNameInput.value = '';
+    apiKeyInput.value = DEFAULT_API_KEY;
+    workflowIdInput.value = DEFAULT_WORKFLOW_ID;
+    descriptionInput.value = '';
+    configNameInput.focus();
+  });
+
+  // 保存配置
+  saveConfigBtn.addEventListener('click', async () => {
+    const name = configNameInput.value.trim();
+    const apiKey = apiKeyInput.value.trim();
+    const workflowId = workflowIdInput.value.trim();
+    const description = descriptionInput.value.trim();
+
+    if (!name) {
+      showStatus('请输入配置名称', 'error');
+      return;
+    }
+
+    if (!apiKey) {
+      showStatus('请输入 API Key', 'error');
+      return;
+    }
+
+    if (!workflowId) {
+      showStatus('请输入 Workflow ID', 'error');
+      return;
+    }
+
+    saveConfigBtn.disabled = true;
+    saveConfigText.textContent = '保存中...';
+
+    try {
+      const url = currentConfigId 
+        ? `/api/workflow/configs/${currentConfigId}`
+        : '/api/workflow/configs';
+      
+      const method = currentConfigId ? 'PUT' : 'POST';
+
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          apiKey,
+          workflowId,
+          description,
+          isActive: true,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        showStatus(currentConfigId ? '配置已更新' : '配置已保存', 'success');
+        await loadConfigs();
+        currentConfigId = result.data.id;
+      } else {
+        showStatus(result.error || '保存失败', 'error');
+      }
+    } catch (error) {
+      showStatus('保存失败', 'error');
+    } finally {
+      saveConfigBtn.disabled = false;
+      saveConfigText.textContent = '保存配置';
+    }
+  });
 
   // 启动工作流
   runButton.addEventListener('click', async () => {
@@ -231,17 +503,22 @@ export function initAdmin(): void {
     try {
       showStatus('正在调用工作流...', 'info');
 
-      // 调用后端API
+      // 调用后端API（优先使用config_id）
+      const body: Record<string, string> = { current_date: currentDate };
+      
+      if (currentConfigId) {
+        body.config_id = String(currentConfigId);
+      } else {
+        body.api_key = apiKey;
+        body.workflow_id = workflowId;
+      }
+
       const response = await fetch('/api/workflow/run', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          current_date: currentDate,
-          api_key: apiKey,
-          workflow_id: workflowId,
-        }),
+        body: JSON.stringify(body),
       });
 
       const result = await response.json();
@@ -289,6 +566,9 @@ export function initAdmin(): void {
         });
     }
   });
+
+  // 初始化加载配置
+  loadConfigs();
 }
 
 initAdmin();
