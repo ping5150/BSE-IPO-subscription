@@ -128,56 +128,38 @@ export function initApp(): void {
       <main class="flex-1 px-4 pb-6 z-10">
         <div class="bg-white rounded-3xl overflow-hidden card-shadow animate-slideDown" style="background: linear-gradient(to bottom, #FFFAF8, #FFF5F0);">
           
-          <!-- 场景共情文案 -->
+          <!-- 公告内容 -->
           <div class="p-6 pb-4">
             <div class="flex items-center mb-4">
               <div class="w-1.5 h-7 rounded-full" style="background: linear-gradient(to bottom, #C65D2D, #E67E22);"></div>
-              <h2 class="text-lg font-bold ml-3" style="color: #2D2D2D;">今日工作场景</h2>
+              <h2 class="text-lg font-bold ml-3" style="color: #2D2D2D;">📌本周公告</h2>
             </div>
-            <p class="text-base leading-relaxed pl-4" style="color: #555555;">
-              晨会结束，指标任务堆在案头——今天从哪类客户入手？如何促进客户开口，并引出产品介绍？
-            </p>
+            <div class="space-y-3 pl-4 text-base" style="color: #555555;">
+              <div class="leading-relaxed">
+                <p class="font-semibold mb-2" style="color: #2D2D2D;">周2️⃣：海菲曼(920183,2/24周二申购,2/26周四解冻)</p>
+                <p class="pl-2">💰 顶格申购金额933.66万</p>
+                <p class="pl-2">💰 预测门槛金额850万</p>
+              </div>
+              <div class="leading-relaxed">
+                <p class="font-semibold mb-2" style="color: #2D2D2D;">周4️⃣：觅睿科技(920036,2/26周四申购,3/2下周一解冻)</p>
+                <p class="pl-2">💰 顶格申购金额1317.5万</p>
+                <p class="pl-2">💰 预测门槛金额700万</p>
+              </div>
+            </div>
           </div>
 
           <!-- 分割线 -->
           <div class="mx-6 h-px" style="background: linear-gradient(to right, transparent, #E0E0E0 20%, #E0E0E0 80%, transparent);"></div>
 
-          <!-- 解决方案输出 -->
+          <!-- 温馨提示 -->
           <div class="p-6 pt-4">
-            <div class="flex items-center mb-4">
-              <div class="w-1.5 h-7 rounded-full" style="background: linear-gradient(to bottom, #2D7DD2, #42A5F5);"></div>
-              <h2 class="text-lg font-bold ml-3" style="color: #2D2D2D;">今日策略已配齐</h2>
+            <div class="flex items-center mb-3">
+              <div class="w-1.5 h-7 rounded-full" style="background: linear-gradient(to bottom, #FF9800, #F57C00);"></div>
+              <h2 class="text-lg font-bold ml-3" style="color: #2D2D2D;">温馨提示</h2>
             </div>
-            <div class="space-y-3.5">
-              <div class="flex items-start group cursor-pointer transition-transform hover:translate-x-1">
-                <span class="inline-block w-2.5 h-2.5 rounded-full mt-2 mr-3 flex-shrink-0 shadow-sm" style="background: linear-gradient(135deg, #E67E22, #D35400);"></span>
-                <p class="text-base leading-relaxed">
-                  <strong class="font-semibold" style="color: #C65D2D;">活动吸金</strong>
-                  <span style="color: #666666;">主攻存款</span>
-                </p>
-              </div>
-              <div class="flex items-start group cursor-pointer transition-transform hover:translate-x-1">
-                <span class="inline-block w-2.5 h-2.5 rounded-full mt-2 mr-3 flex-shrink-0 shadow-sm" style="background: linear-gradient(135deg, #42A5F5, #2D7DD2);"></span>
-                <p class="text-base leading-relaxed">
-                  <strong class="font-semibold" style="color: #2D7DD2;">理财漫画</strong>
-                  <span style="color: #666666;">软化沟通</span>
-                </p>
-              </div>
-              <div class="flex items-start group cursor-pointer transition-transform hover:translate-x-1">
-                <span class="inline-block w-2.5 h-2.5 rounded-full mt-2 mr-3 flex-shrink-0 shadow-sm" style="background: linear-gradient(135deg, #66BB6A, #43A047);"></span>
-                <p class="text-base leading-relaxed">
-                  <strong class="font-semibold" style="color: #43A047;">公募投教</strong>
-                  <span style="color: #666666;">埋下需求</span>
-                </p>
-              </div>
-              <div class="flex items-start group cursor-pointer transition-transform hover:translate-x-1">
-                <span class="inline-block w-2.5 h-2.5 rounded-full mt-2 mr-3 flex-shrink-0 shadow-sm" style="background: linear-gradient(135deg, #AB47BC, #8E24AA);"></span>
-                <p class="text-base leading-relaxed">
-                  <strong class="font-semibold" style="color: #8E24AA;">全球市场与两会资讯</strong>
-                  <span style="color: #666666;">给你全天候的对话切口</span>
-                </p>
-              </div>
-            </div>
+            <p class="text-base leading-relaxed pl-4" style="color: #666666;">
+              本周2次打新，周五无资金解冻
+            </p>
           </div>
 
           <!-- 底部交互引导区 -->
