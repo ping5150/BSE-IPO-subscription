@@ -6,25 +6,21 @@ export function initApp(): void {
     return;
   }
 
-  // 检查URL参数和生产环境
+  // 检查URL参数
   const urlParams = new URLSearchParams(window.location.search);
-  const isManage = urlParams.get('isManage') === 'true';
-  // 通过判断是否为开发环境（localhost或包含dev关键字）
-  const hostname = window.location.hostname;
-  const isProduction = hostname !== 'localhost' && !hostname.includes('dev');
-  const showAdminEntry = isManage || isProduction;
-
-  // 如果是生产环境且没有isManage参数，重定向到admin.html
-  if (isProduction && !isManage) {
+  const viewMode = urlParams.get('view');
+  
+  // 如果view=front，显示前台页面；否则默认跳转到管理后台
+  if (viewMode !== 'front') {
     window.location.href = '/admin.html';
     return;
   }
 
+  // 前台页面（只有view=front时才显示）
   app.innerHTML = `
     <div class="min-h-screen flex flex-col relative overflow-hidden" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
       
       <!-- 管理后台入口按钮 -->
-      ${showAdminEntry ? `
       <div class="absolute top-4 right-4 z-20">
         <a 
           href="/admin.html" 
@@ -37,7 +33,6 @@ export function initApp(): void {
           管理后台
         </a>
       </div>
-      ` : ''}
       
       <!-- 背景装饰元素 -->
       <div class="absolute inset-0 overflow-hidden pointer-events-none">
