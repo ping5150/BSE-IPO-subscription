@@ -81,7 +81,7 @@ export function initAdmin(): void {
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                历史记录
+                执行日志
               </button>
               <a href="/?view=front" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
                 查看前台页面 →
@@ -93,7 +93,7 @@ export function initAdmin(): void {
 
       <!-- 主内容区 -->
       <main class="max-w-6xl mx-auto px-6 py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="max-w-4xl mx-auto space-y-6">
           
           <!-- 左侧：配置管理 -->
           <div class="space-y-6">
@@ -199,91 +199,17 @@ export function initAdmin(): void {
             </div>
           </div>
 
-          <!-- 右侧：工作流执行 -->
-          <div class="space-y-6">
-            <!-- 执行配置 -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
-                <div class="flex items-center">
-                  <div class="w-1 h-5 bg-blue-500 rounded-full mr-3"></div>
-                  <h2 class="text-lg font-semibold text-gray-800">执行工作流</h2>
-                </div>
-              </div>
-              
-              <div class="p-6 space-y-5">
-                <!-- 日期输入 -->
-                <div>
-                  <label for="currentDate" class="block text-sm font-medium text-gray-700 mb-2">
-                    当前日期
-                  </label>
-                  <input 
-                    type="date" 
-                    id="currentDate" 
-                    value="${defaultDate}"
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
-                  />
-                  <p class="mt-2 text-xs text-gray-500">作为工作流的入参 current_date 的值</p>
-                </div>
-
-                <!-- 启动按钮 -->
-                <button 
-                  id="runWorkflow" 
-                  class="w-full py-3 px-6 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                  </svg>
-                  <span id="buttonText">启动工作流</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- 输出结果 -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
-                <div class="flex items-center justify-between">
-                  <div class="flex items-center">
-                    <div class="w-1 h-5 bg-green-500 rounded-full mr-3"></div>
-                    <h2 class="text-lg font-semibold text-gray-800">输出结果</h2>
-                  </div>
-                  <button 
-                    id="copyResult" 
-                    class="text-sm text-blue-600 hover:text-blue-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                    disabled
-                  >
-                    复制内容
-                  </button>
-                </div>
-              </div>
-              
-              <div class="p-6">
-                <!-- 状态提示 -->
-                <div id="statusMessage" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
-                
-                <!-- 输出文本区域 -->
-                <textarea 
-                  id="outputContent" 
-                  rows="12"
-                  placeholder="工作流输出结果将显示在这里..."
-                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-700 text-sm font-mono resize-none bg-gray-50"
-                  readonly
-                ></textarea>
-              </div>
-            </div>
-          </div>
-
         </div>
       </main>
 
-      <!-- 历史记录模态框 -->
+      <!-- 执行日志模态框 -->
       <div id="historyModal" class="fixed inset-0 z-50 hidden">
         <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeHistoryModal()"></div>
         <div class="absolute right-0 top-0 h-full w-full max-w-2xl bg-white shadow-2xl overflow-hidden">
           <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
             <div class="flex items-center">
               <div class="w-1 h-5 bg-purple-500 rounded-full mr-3"></div>
-              <h2 class="text-lg font-semibold text-gray-800">历史记录</h2>
+              <h2 class="text-lg font-semibold text-gray-800">执行日志</h2>
             </div>
             <button 
               onclick="closeHistoryModal()"
@@ -339,38 +265,38 @@ export function initAdmin(): void {
     statusMessage.classList.add('hidden');
   }
 
-  // ==================== 历史记录管理 ====================
+  // ==================== 工作流日志管理 ====================
 
-  // 显示历史记录模态框
+  // 显示日志模态框
   function showHistoryModal() {
     const modal = document.getElementById('historyModal') as HTMLDivElement;
     modal.classList.remove('hidden');
-    loadHistory();
+    loadWorkflowLogs();
   }
 
-  // 关闭历史记录模态框
+  // 关闭日志模态框
   function closeHistoryModal() {
     const modal = document.getElementById('historyModal') as HTMLDivElement;
     modal.classList.add('hidden');
   }
 
-  // 加载历史记录
-  async function loadHistory() {
+  // 加载工作流日志
+  async function loadWorkflowLogs() {
     const historyList = document.getElementById('historyList') as HTMLDivElement;
     
     try {
-      const response = await fetch('/api/announcements');
+      const response = await fetch('/api/workflow/logs?limit=20');
       const result = await response.json();
       
       if (result.success && result.data && result.data.length > 0) {
-        renderHistoryList(result.data);
+        renderLogList(result.data);
       } else {
         historyList.innerHTML = `
           <div class="text-center text-gray-400 py-12">
             <svg class="w-16 h-16 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
             </svg>
-            <p>暂无历史记录</p>
+            <p>暂无执行日志</p>
           </div>
         `;
       }
@@ -383,62 +309,87 @@ export function initAdmin(): void {
     }
   }
 
-  // 渲染历史记录列表
-  function renderHistoryList(records: any[]) {
+  // 渲染日志列表
+  function renderLogList(logs: any[]) {
     const historyList = document.getElementById('historyList') as HTMLDivElement;
     
-    historyList.innerHTML = records.map((record, index) => `
-      <div class="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-all">
-        <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center">
-            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-blue-100 text-blue-600 text-sm font-semibold mr-3">
-              ${index + 1}
-            </span>
-            <div>
-              <div class="text-sm font-medium text-gray-800">日期: ${record.current_date}</div>
-              <div class="text-xs text-gray-500">${new Date(record.created_at).toLocaleString('zh-CN')}</div>
+    historyList.innerHTML = logs.map((log) => {
+      const statusColor = log.status === 'success' ? 'bg-green-100 text-green-600' :
+                         log.status === 'failed' ? 'bg-red-100 text-red-600' :
+                         'bg-yellow-100 text-yellow-600';
+      
+      const statusText = log.status === 'success' ? '成功' :
+                        log.status === 'failed' ? '失败' :
+                        log.status === 'running' ? '运行中' : '待执行';
+      
+      const typeText = log.execution_type === 'scheduled' ? '定时任务' : '手动执行';
+      const typeColor = log.execution_type === 'scheduled' ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600';
+      
+      return `
+        <div class="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-all">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center">
+              <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-semibold ${typeColor} mr-2">
+                ${typeText}
+              </span>
+              <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}">
+                ${statusText}
+              </span>
+            </div>
+            <div class="text-xs text-gray-500">
+              ${new Date(log.created_at).toLocaleString('zh-CN')}
             </div>
           </div>
-          <button 
-            onclick="viewHistoryDetail(${index})"
-            class="text-sm text-blue-600 hover:text-blue-700 font-medium"
-          >
-            查看详情 →
-          </button>
+          
+          <div class="space-y-2 text-sm">
+            <div class="flex items-center text-gray-600">
+              <span class="font-medium mr-2">日期:</span>
+              <span>${log.input_date}</span>
+            </div>
+            
+            ${log.execution_time_ms ? `
+            <div class="flex items-center text-gray-600">
+              <span class="font-medium mr-2">耗时:</span>
+              <span>${(log.execution_time_ms / 1000).toFixed(2)}秒</span>
+            </div>
+            ` : ''}
+            
+            ${log.error_message ? `
+            <div class="bg-red-50 border border-red-200 rounded p-2 text-xs text-red-700">
+              <div class="font-medium mb-1">错误信息:</div>
+              <div class="font-mono">${log.error_message}</div>
+            </div>
+            ` : ''}
+            
+            ${log.output_data ? `
+            <button 
+              onclick="toggleOutput(${log.id})"
+              class="text-blue-600 hover:text-blue-700 text-xs font-medium"
+            >
+              查看输出详情 ▼
+            </button>
+            <div id="output-${log.id}" class="hidden mt-2 bg-gray-100 rounded p-3 text-xs font-mono text-gray-700 max-h-48 overflow-auto">
+              <pre>${JSON.stringify(JSON.parse(log.output_data), null, 2)}</pre>
+            </div>
+            ` : ''}
+          </div>
         </div>
-        <div class="text-sm text-gray-600 line-clamp-2">
-          ${record.markdown_content ? record.markdown_content.substring(0, 100) + '...' : '无内容'}
-        </div>
-      </div>
-    `).join('');
+      `;
+    }).join('');
 
-    // 存储记录供详情查看
-    (window as any).historyRecords = records;
-    (window as any).viewHistoryDetail = (idx: number) => {
-      const record = records[idx];
-      if (record && record.markdown_content) {
-        outputContent.value = record.markdown_content;
-        closeHistoryModal();
-        showStatus('已加载历史记录', 'success');
+    // 添加全局函数
+    (window as any).toggleOutput = (logId: number) => {
+      const outputDiv = document.getElementById(`output-${logId}`);
+      if (outputDiv) {
+        outputDiv.classList.toggle('hidden');
       }
     };
   }
 
-  // 保存历史记录
+  // 保存历史记录（已废弃，由后端自动记录）
   async function saveHistory(markdownContent: string, currentDate: string) {
-    try {
-      await fetch('/api/announcements', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          content: markdownContent,
-          markdownContent: markdownContent,
-          currentDate: currentDate,
-        }),
-      });
-    } catch (error) {
-      console.error('保存历史记录失败:', error);
-    }
+    // 后端会自动记录日志，此处无需手动保存
+    console.log('[Admin] 日志由后端自动记录');
   }
 
   // ==================== 配置管理 ====================

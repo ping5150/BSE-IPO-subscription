@@ -60,6 +60,7 @@ export class WorkflowScheduler {
           api_key: this.config.apiKey,
           webhook_url: this.config.webhookUrl,
           workflow_id: this.config.workflowId,
+          execution_type: 'scheduled', // 标记为定时任务
         }),
       });
 

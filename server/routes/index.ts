@@ -174,13 +174,38 @@ router.delete('/api/workflow/configs/:id', async (req, res) => {
 
 // 扣子工作流调用接口
 router.post('/api/workflow/run', async (req, res) => {
+  const startTime = Date.now();
+  const { current_date, api_key, workflow_id, webhook_url, config_id, execution_type = 'manual' } = req.body;
+
+  let apiKey = api_key;
+  let workflowId = workflow_id;
+  let webhookUrl = webhook_url;
+  let logId: number | null = null;
+
+  // 准备输入参数记录
+  const inputParams = JSON.stringify({ current_date, config_id });
+
+  // 创建初始日志记录
   try {
-    const { current_date, api_key, workflow_id, webhook_url, config_id } = req.body;
+    const client = getSupabaseClient();
+    const { data: logData } = await client
+      .from('workflow_logs')
+      .insert({
+        input_date: current_date,
+        input_config_id: config_id ? parseInt(config_id) : null,
+        execution_type: execution_type,
+        status: 'running',
+        input_params: inputParams,
+      })
+      .select()
+      .single();
+    
+    logId = logData?.id;
+  } catch (error) {
+    console.error('[Workflow Log] Failed to create log:', error);
+  }
 
-    let apiKey = api_key;
-    let workflowId = workflow_id;
-    let webhookUrl = webhook_url;
-
+  try {
     // 如果提供了config_id，从数据库读取配置
     if (config_id) {
       const client = getSupabaseClient();
@@ -192,7 +217,7 @@ router.post('/api/workflow/run', async (req, res) => {
         .single();
 
       if (error || !config) {
-        return res.status(404).json({ error: '配置不存在或未启用' });
+        throw new Error('配置不存在或未启用');
       }
 
       apiKey = config.api_key;
@@ -202,11 +227,11 @@ router.post('/api/workflow/run', async (req, res) => {
 
     // 验证参数
     if (!current_date) {
-      return res.status(400).json({ error: '缺少必要参数：current_date' });
+      throw new Error('缺少必要参数：current_date');
     }
 
     if (!apiKey) {
-      return res.status(400).json({ error: '缺少API Key' });
+      throw new Error('缺少API Key');
     }
 
     // 优先使用Webhook方式
@@ -227,11 +252,7 @@ router.post('/api/workflow/run', async (req, res) => {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error(`[Workflow] Webhook error: ${response.status} - ${errorText}`);
-        return res.status(response.status).json({
-          error: `工作流Webhook调用失败: ${response.status} ${response.statusText}`,
-          details: errorText,
-        });
+        throw new Error(`工作流Webhook调用失败: ${response.status} ${response.statusText} - ${errorText}`);
       }
 
       const result = await response.json();
@@ -252,7 +273,24 @@ router.post('/api/workflow/run', async (req, res) => {
           console.log('[Workflow] Result saved to database');
         } catch (saveError) {
           console.error('[Workflow] Failed to save result:', saveError);
-          // 保存失败不影响返回结果
+        }
+      }
+
+      // 更新日志记录为成功
+      const executionTimeMs = Date.now() - startTime;
+      if (logId) {
+        try {
+          const client = getSupabaseClient();
+          await client
+            .from('workflow_logs')
+            .update({
+              status: 'success',
+              output_data: JSON.stringify(result.data || result),
+              execution_time_ms: executionTimeMs,
+            })
+            .eq('id', logId);
+        } catch (error) {
+          console.error('[Workflow Log] Failed to update log:', error);
         }
       }
 
@@ -264,7 +302,7 @@ router.post('/api/workflow/run', async (req, res) => {
 
     // 传统方式：使用workflow_id
     if (!workflowId) {
-      return res.status(400).json({ error: '缺少Workflow ID或Webhook URL' });
+      throw new Error('缺少Workflow ID或Webhook URL');
     }
 
     console.log(`[Workflow] Calling workflow ${workflowId} with date: ${current_date}`);
@@ -287,11 +325,7 @@ router.post('/api/workflow/run', async (req, res) => {
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error(`[Workflow] API error: ${response.status} - ${errorText}`);
-      return res.status(response.status).json({
-        error: `工作流API调用失败: ${response.status} ${response.statusText}`,
-        details: errorText,
-      });
+      throw new Error(`工作流API调用失败: ${response.status} ${response.statusText} - ${errorText}`);
     }
 
     const result = await response.json();
@@ -312,7 +346,24 @@ router.post('/api/workflow/run', async (req, res) => {
         console.log('[Workflow] Result saved to database');
       } catch (saveError) {
         console.error('[Workflow] Failed to save result:', saveError);
-        // 保存失败不影响返回结果
+      }
+    }
+
+    // 更新日志记录为成功
+    const executionTimeMs = Date.now() - startTime;
+    if (logId) {
+      try {
+        const client = getSupabaseClient();
+        await client
+          .from('workflow_logs')
+          .update({
+            status: 'success',
+            output_data: JSON.stringify(result.data || result),
+            execution_time_ms: executionTimeMs,
+          })
+          .eq('id', logId);
+      } catch (error) {
+        console.error('[Workflow Log] Failed to update log:', error);
       }
     }
 
@@ -321,9 +372,30 @@ router.post('/api/workflow/run', async (req, res) => {
       data: result.data || result,
     });
   } catch (error) {
-    console.error('[Workflow] Error:', error);
+    const errorMessage = error instanceof Error ? error.message : '工作流调用失败';
+    const executionTimeMs = Date.now() - startTime;
+    
+    console.error('[Workflow] Error:', errorMessage);
+
+    // 更新日志记录为失败
+    if (logId) {
+      try {
+        const client = getSupabaseClient();
+        await client
+          .from('workflow_logs')
+          .update({
+            status: 'failed',
+            error_message: errorMessage,
+            execution_time_ms: executionTimeMs,
+          })
+          .eq('id', logId);
+      } catch (logError) {
+        console.error('[Workflow Log] Failed to update log:', logError);
+      }
+    }
+
     res.status(500).json({
-      error: error instanceof Error ? error.message : '工作流调用失败',
+      error: errorMessage,
     });
   }
 });
@@ -404,6 +476,89 @@ router.get('/api/announcements/latest', async (req, res) => {
   } catch (error) {
     console.error('[Latest Announcement] Error:', error);
     res.status(500).json({ error: error instanceof Error ? error.message : '获取公告失败' });
+  }
+});
+
+// ==================== 工作流日志管理 ====================
+
+// 获取日志列表
+router.get('/api/workflow/logs', async (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit as string) || 50;
+    const client = getSupabaseClient();
+    
+    const { data, error } = await client
+      .from('workflow_logs')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error('[Workflow Logs] Error:', error);
+      return res.status(500).json({ error: '获取日志失败' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Workflow Logs] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '获取日志失败' });
+  }
+});
+
+// 获取单个日志详情
+router.get('/api/workflow/logs/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const client = getSupabaseClient();
+    
+    const { data, error } = await client
+      .from('workflow_logs')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) {
+      console.error('[Workflow Log] Error:', error);
+      return res.status(404).json({ error: '日志不存在' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Workflow Log] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '获取日志失败' });
+  }
+});
+
+// 保存日志
+router.post('/api/workflow/logs', async (req, res) => {
+  try {
+    const { inputDate, inputConfigId, executionType, status, inputParams, outputData, errorMessage, executionTimeMs } = req.body;
+
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from('workflow_logs')
+      .insert({
+        input_date: inputDate,
+        input_config_id: inputConfigId,
+        execution_type: executionType || 'manual',
+        status: status || 'pending',
+        input_params: inputParams,
+        output_data: outputData,
+        error_message: errorMessage,
+        execution_time_ms: executionTimeMs,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error('[Save Workflow Log] Error:', error);
+      return res.status(500).json({ error: '保存日志失败' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Save Workflow Log] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '保存日志失败' });
   }
 });
 

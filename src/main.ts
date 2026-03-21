@@ -331,6 +331,7 @@ export function initApp(): void {
         body: JSON.stringify({
           current_date: currentDate,
           config_id: configId,
+          execution_type: 'manual', // 标记为手动执行
         }),
       });
 

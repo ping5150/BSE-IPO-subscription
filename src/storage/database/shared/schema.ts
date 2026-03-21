@@ -29,8 +29,24 @@ export const announcements = pgTable("announcements", {
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 });
 
+// 工作流执行日志表
+export const workflowLogs = pgTable("workflow_logs", {
+	id: serial("id").primaryKey(),
+	inputDate: varchar("input_date", { length: 20 }).notNull(),
+	inputConfigId: integer("input_config_id"),
+	executionType: varchar("execution_type", { length: 20 }).notNull().default('manual'),
+	status: varchar("status", { length: 20 }).notNull().default('pending'),
+	inputParams: text("input_params"),
+	outputData: text("output_data"),
+	errorMessage: text("error_message"),
+	executionTimeMs: integer("execution_time_ms"),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+});
+
 // TypeScript 类型导出
 export type WorkflowConfig = typeof workflowConfigs.$inferSelect;
 export type InsertWorkflowConfig = typeof workflowConfigs.$inferInsert;
 export type Announcement = typeof announcements.$inferSelect;
 export type InsertAnnouncement = typeof announcements.$inferInsert;
+export type WorkflowLog = typeof workflowLogs.$inferSelect;
+export type InsertWorkflowLog = typeof workflowLogs.$inferInsert;
