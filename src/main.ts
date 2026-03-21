@@ -220,19 +220,45 @@ export function initApp(): void {
       threshold: string;
     }> = [];
     
-    // 简单解析逻辑
-    const stockRegex = /(周[一二三四五六日])：(.+?)\((\d+),\s*(.+?)\s*申购\)/g;
+    // 支持两种格式的正则表达式：
+    // 1. 周一：隆源股份 (920055,2026-03-23 申购) - 有星期和日期
+    // 2. 族兴新材 (920078, 申购) - 无星期，无具体日期
+    const stockRegex1 = /(周[一二三四五六日])：(.+?)\s*\((\d+),\s*(.+?)\s*申购\)/g;
+    const stockRegex2 = /^(?!周[一二三四五六日])：(.+?)\s*\((\d+),\s*申购\)/gm;
+    
     let match;
     
-    while ((match = stockRegex.exec(markdownContent)) !== null) {
+    // 匹配带星期的格式
+    while ((match = stockRegex1.exec(markdownContent)) !== null) {
       stocks.push({
         weekday: match[1],
-        name: match[2],
+        name: match[2].trim(),
         code: match[3],
         date: match[4],
         maxAmount: '',
         threshold: ''
       });
+    }
+    
+    // 匹配不带星期的格式（待申购）
+    const lines2 = markdownContent.split('\n');
+    for (const line of lines2) {
+      // 匹配格式：族兴新材 (920078, 申购)
+      const simpleMatch = line.match(/^([^\s(]+)\s*\((\d+),\s*申购\)/);
+      if (simpleMatch && !line.includes('周')) {
+        // 检查是否已经添加过（避免重复）
+        const exists = stocks.some(s => s.code === simpleMatch[2]);
+        if (!exists) {
+          stocks.push({
+            weekday: '待定',
+            name: simpleMatch[1].trim(),
+            code: simpleMatch[2],
+            date: '待公布',
+            maxAmount: '',
+            threshold: ''
+          });
+        }
+      }
     }
 
     // 提取金额信息
@@ -242,13 +268,15 @@ export function initApp(): void {
       if (line.includes('顶格申购金额')) {
         stockIndex++;
         if (stocks[stockIndex]) {
-          const amount = line.match(/顶格申购金额\s*([\d.]+万元?)/);
+          // 匹配多种格式：1389万元、近1900万元、1889.55万元
+          const amount = line.match(/顶格申购金额\s*(近?[\d.]+万元?)/);
           if (amount) stocks[stockIndex].maxAmount = amount[1];
         }
       } else if (line.includes('门槛金额') || line.includes('预测门槛金额')) {
         if (stockIndex >= 0 && stocks[stockIndex]) {
-          const amount = line.match(/门槛金额\s*([\d\s\-–]+万元?)/);
-          if (amount) stocks[stockIndex].threshold = amount[1];
+          // 匹配多种格式：449.3万元左右、588-627万元
+          const amount = line.match(/门槛金额\s*([\d.\-–~\s]+万元?|[\d.]+万元?左右)/);
+          if (amount) stocks[stockIndex].threshold = amount[1].trim();
         }
       }
     });
@@ -258,7 +286,7 @@ export function initApp(): void {
       stockList.innerHTML = stocks.map((stock, index) => `
         <div class="bg-blue-50 rounded-xl p-3 sm:p-4">
           <div class="flex items-center mb-2">
-            <span class="inline-block bg-blue-500 text-white text-xs px-2 py-1 rounded-md font-medium">${stock.weekday}</span>
+            <span class="inline-block ${stock.weekday === '待定' ? 'bg-gray-400' : 'bg-blue-500'} text-white text-xs px-2 py-1 rounded-md font-medium">${stock.weekday}</span>
             <span class="ml-2 font-semibold text-gray-800 text-sm sm:text-base">${stock.name}</span>
           </div>
           <p class="text-gray-600 text-xs mb-2">${stock.code} · ${stock.date} 申购</p>
