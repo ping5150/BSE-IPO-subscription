@@ -147,7 +147,19 @@ export function initApp(): void {
                 近期 2 次打新，请提前备好资金
               </p>
             </div>
+            
+            <!-- 一键复制按钮 -->
+            <button 
+              id="copyAllBtn"
+              class="mt-4 w-full py-2.5 px-4 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-medium rounded-lg transition-all shadow-md hover:shadow-lg flex items-center justify-center"
+            >
+              <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+              </svg>
+              <span id="copyAllBtnText">一键复制公告内容</span>
+            </button>
           </div>
+
 
         </div>
       </main>
@@ -169,6 +181,11 @@ export function initApp(): void {
   const stockList = document.getElementById('stockList') as HTMLDivElement;
   const tipsContent = document.getElementById('tipsContent') as HTMLDivElement;
   const statusMessage = document.getElementById('statusMessage') as HTMLDivElement;
+  const copyAllBtn = document.getElementById('copyAllBtn') as HTMLButtonElement;
+  const copyAllBtnText = document.getElementById('copyAllBtnText') as HTMLSpanElement;
+
+  // 存储最新的公告内容
+  let latestMarkdownContent = '';
 
   // 显示状态消息
   function showStatus(message: string, type: 'success' | 'error' | 'info') {
@@ -188,6 +205,9 @@ export function initApp(): void {
 
   // 渲染公告内容
   function renderAnnouncement(markdownContent: string) {
+    // 保存最新内容用于复制
+    latestMarkdownContent = markdownContent;
+    
     // 解析markdown内容
     const lines = markdownContent.split('\n');
     let stocks: Array<{
@@ -387,4 +407,41 @@ export function initApp(): void {
 
   // 自动加载最新公告
   loadLatestAnnouncement();
+
+  // 一键复制功能
+  copyAllBtn.addEventListener('click', async () => {
+    if (!latestMarkdownContent) {
+      showStatus('暂无公告内容可复制', 'error');
+      return;
+    }
+
+    try {
+      // 禁用按钮，显示处理中
+      copyAllBtn.disabled = true;
+      copyAllBtnText.textContent = '复制中...';
+
+      // 复制到剪贴板
+      await navigator.clipboard.writeText(latestMarkdownContent);
+      
+      // 显示成功状态
+      copyAllBtnText.textContent = '已复制到剪贴板！';
+      copyAllBtn.classList.remove('from-green-500', 'to-green-600', 'hover:from-green-600', 'hover:to-green-700');
+      copyAllBtn.classList.add('from-emerald-500', 'to-emerald-600');
+      
+      showStatus('公告内容已复制到剪贴板', 'success');
+
+      // 2秒后恢复按钮状态
+      setTimeout(() => {
+        copyAllBtn.disabled = false;
+        copyAllBtnText.textContent = '一键复制公告内容';
+        copyAllBtn.classList.remove('from-emerald-500', 'to-emerald-600');
+        copyAllBtn.classList.add('from-green-500', 'to-green-600', 'hover:from-green-600', 'hover:to-green-700');
+      }, 2000);
+
+    } catch (error) {
+      copyAllBtn.disabled = false;
+      copyAllBtnText.textContent = '一键复制公告内容';
+      showStatus('复制失败，请重试', 'error');
+    }
+  });
 }
