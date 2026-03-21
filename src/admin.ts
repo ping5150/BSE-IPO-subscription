@@ -93,6 +93,9 @@ export function initAdmin(): void {
 
       <!-- 主内容区 -->
       <main class="max-w-6xl mx-auto px-6 py-8">
+        <!-- 状态消息 -->
+        <div id="status-message" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+        
         <div class="max-w-4xl mx-auto space-y-6">
           
           <!-- 左侧：配置管理 -->
@@ -230,16 +233,11 @@ export function initAdmin(): void {
   `;
 
   // 获取元素
-  const runButton = document.getElementById('runWorkflow') as HTMLButtonElement;
-  const buttonText = document.getElementById('buttonText') as HTMLSpanElement;
-  const currentDateInput = document.getElementById('currentDate') as HTMLInputElement;
+  const statusMessage = document.getElementById('status-message') as HTMLDivElement;
   const configNameInput = document.getElementById('configName') as HTMLInputElement;
   const apiKeyInput = document.getElementById('apiKey') as HTMLInputElement;
   const webhookUrlInput = document.getElementById('webhookUrl') as HTMLInputElement;
   const descriptionInput = document.getElementById('description') as HTMLInputElement;
-  const outputContent = document.getElementById('outputContent') as HTMLTextAreaElement;
-  const statusMessage = document.getElementById('statusMessage') as HTMLDivElement;
-  const copyButton = document.getElementById('copyResult') as HTMLButtonElement;
   const saveConfigBtn = document.getElementById('saveConfigBtn') as HTMLButtonElement;
   const saveConfigText = document.getElementById('saveConfigText') as HTMLSpanElement;
   const addConfigBtn = document.getElementById('addConfigBtn') as HTMLButtonElement;
@@ -561,104 +559,6 @@ export function initAdmin(): void {
     } finally {
       saveConfigBtn.disabled = false;
       saveConfigText.textContent = '保存配置';
-    }
-  });
-
-  // 启动工作流
-  runButton.addEventListener('click', async () => {
-    const currentDate = currentDateInput.value;
-    const apiKey = apiKeyInput.value;
-    const webhookUrl = webhookUrlInput.value;
-
-    // 验证输入
-    if (!currentDate) {
-      showStatus('请选择日期', 'error');
-      return;
-    }
-
-    if (!apiKey) {
-      showStatus('请输入 API Key', 'error');
-      return;
-    }
-
-    if (!webhookUrl) {
-      showStatus('请输入 Webhook URL', 'error');
-      return;
-    }
-
-    // 禁用按钮，显示加载状态
-    runButton.disabled = true;
-    buttonText.textContent = '执行中...';
-    hideStatus();
-    outputContent.value = '';
-
-    try {
-      showStatus('正在调用工作流...', 'info');
-
-      // 调用后端API（优先使用config_id）
-      const body: Record<string, string> = { current_date: currentDate };
-      
-      if (currentConfigId) {
-        body.config_id = String(currentConfigId);
-      } else {
-        body.api_key = apiKey;
-        body.webhook_url = webhookUrl;
-      }
-
-      const response = await fetch('/api/workflow/run', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
-      });
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || '工作流调用失败');
-      }
-
-      // 解析返回结果
-      const workflowResult: WorkflowResponse = result.data;
-      
-      if (workflowResult.markdown_content) {
-        outputContent.value = workflowResult.markdown_content;
-        showStatus('工作流执行成功！', 'success');
-        copyButton.disabled = false;
-        
-        // 保存历史记录
-        await saveHistory(workflowResult.markdown_content, currentDate);
-      } else {
-        outputContent.value = JSON.stringify(workflowResult, null, 2);
-        showStatus('工作流执行成功，但未找到 markdown_content', 'success');
-        copyButton.disabled = false;
-      }
-
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : '未知错误';
-      showStatus(`执行失败: ${errorMessage}`, 'error');
-      outputContent.value = `错误: ${errorMessage}`;
-    } finally {
-      runButton.disabled = false;
-      buttonText.textContent = '启动工作流';
-    }
-  });
-
-  // 复制结果
-  copyButton.addEventListener('click', () => {
-    if (outputContent.value) {
-      navigator.clipboard.writeText(outputContent.value)
-        .then(() => {
-          const originalText = copyButton.textContent;
-          copyButton.textContent = '已复制！';
-          setTimeout(() => {
-            copyButton.textContent = originalText;
-          }, 2000);
-        })
-        .catch(() => {
-          showStatus('复制失败', 'error');
-        });
     }
   });
 
