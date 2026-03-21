@@ -56,11 +56,11 @@ export function initAdmin(): void {
     <div class="min-h-screen bg-gray-50">
       <!-- 顶部导航栏 -->
       <header class="bg-white shadow-sm border-b border-gray-200">
-        <div class="max-w-6xl mx-auto px-6 py-4">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center">
-              <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center mr-3">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center mr-2 sm:mr-3">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
                   <polyline points="14 2 14 8 20 8"/>
                   <line x1="16" y1="13" x2="8" y2="13"/>
@@ -69,22 +69,23 @@ export function initAdmin(): void {
                 </svg>
               </div>
               <div>
-                <h1 class="text-xl font-bold text-gray-800">后台管理</h1>
-                <p class="text-sm text-gray-500">北交所打新公告生成</p>
+                <h1 class="text-lg sm:text-xl font-bold text-gray-800">后台管理</h1>
+                <p class="text-xs sm:text-sm text-gray-500 hidden sm:block">北交所打新公告生成</p>
               </div>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
               <button 
                 id="showHistoryBtn"
-                class="inline-flex items-center px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-all"
+                class="inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs sm:text-sm font-medium rounded-lg transition-all"
               >
-                <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                执行日志
+                <span class="hidden sm:inline">执行日志</span>
+                <span class="sm:hidden">日志</span>
               </button>
-              <a href="/?view=front" class="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                查看前台页面 →
+              <a href="/?view=front" class="text-blue-600 hover:text-blue-700 text-xs sm:text-sm font-medium whitespace-nowrap">
+                前台 →
               </a>
             </div>
           </div>
@@ -92,66 +93,66 @@ export function initAdmin(): void {
       </header>
 
       <!-- 主内容区 -->
-      <main class="max-w-6xl mx-auto px-6 py-8">
+      <main class="max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-8">
         <!-- 状态消息 -->
         <div id="status-message" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
         
-        <div class="max-w-4xl mx-auto space-y-6">
+        <div class="max-w-4xl mx-auto space-y-4 sm:space-y-6">
           
           <!-- 左侧：配置管理 -->
-          <div class="space-y-6">
+          <div class="space-y-4 sm:space-y-6">
             
             <!-- 配置列表 -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
+              <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-gray-50">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center">
-                    <div class="w-1 h-5 bg-blue-500 rounded-full mr-3"></div>
-                    <h2 class="text-lg font-semibold text-gray-800">工作流配置</h2>
+                    <div class="w-1 h-4 sm:h-5 bg-blue-500 rounded-full mr-2 sm:mr-3"></div>
+                    <h2 class="text-base sm:text-lg font-semibold text-gray-800">工作流配置</h2>
                   </div>
                   <button 
                     id="addConfigBtn"
-                    class="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                    class="text-xs sm:text-sm text-blue-600 hover:text-blue-700 font-medium"
                   >
-                    + 新增配置
+                    + 新增
                   </button>
                 </div>
               </div>
               
-              <div class="p-4">
-                <div id="configList" class="space-y-3">
+              <div class="p-3 sm:p-4">
+                <div id="configList" class="space-y-2 sm:space-y-3">
                   <!-- 配置列表将动态加载 -->
-                  <div class="text-center text-gray-400 py-4 text-sm">加载中...</div>
+                  <div class="text-center text-gray-400 py-4 text-xs sm:text-sm">加载中...</div>
                 </div>
               </div>
             </div>
 
             <!-- 当前配置 -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div class="px-6 py-4 border-b border-gray-100 bg-gray-50">
+              <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-gray-50">
                 <div class="flex items-center">
-                  <div class="w-1 h-5 bg-green-500 rounded-full mr-3"></div>
-                  <h2 class="text-lg font-semibold text-gray-800">当前配置</h2>
+                  <div class="w-1 h-4 sm:h-5 bg-green-500 rounded-full mr-2 sm:mr-3"></div>
+                  <h2 class="text-base sm:text-lg font-semibold text-gray-800">当前配置</h2>
                 </div>
               </div>
               
-              <div class="p-6 space-y-5">
+              <div class="p-4 sm:p-6 space-y-4 sm:space-y-5">
                 <!-- 配置名称 -->
                 <div>
-                  <label for="configName" class="block text-sm font-medium text-gray-700 mb-2">
+                  <label for="configName" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
                     配置名称
                   </label>
                   <input 
                     type="text" 
                     id="configName" 
                     placeholder="例如：生产环境"
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
                   />
                 </div>
 
                 <!-- API配置 -->
                 <div>
-                  <label for="apiKey" class="block text-sm font-medium text-gray-700 mb-2">
+                  <label for="apiKey" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
                     API Key
                   </label>
                   <input 
@@ -159,12 +160,12 @@ export function initAdmin(): void {
                     id="apiKey" 
                     placeholder="请输入扣子 API Key"
                     value="${DEFAULT_API_KEY}"
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
                   />
                 </div>
 
                 <div>
-                  <label for="webhookUrl" class="block text-sm font-medium text-gray-700 mb-2">
+                  <label for="webhookUrl" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
                     Webhook URL
                   </label>
                   <input 
@@ -172,26 +173,26 @@ export function initAdmin(): void {
                     id="webhookUrl" 
                     placeholder="请输入工作流 Webhook URL"
                     value="${DEFAULT_WEBHOOK_URL}"
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
                   />
                 </div>
 
                 <div>
-                  <label for="description" class="block text-sm font-medium text-gray-700 mb-2">
+                  <label for="description" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
                     描述（可选）
                   </label>
                   <input 
                     type="text" 
                     id="description" 
                     placeholder="配置描述"
-                    class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-gray-900"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
                   />
                 </div>
 
                 <!-- 保存配置按钮 -->
                 <button 
                   id="saveConfigBtn" 
-                  class="w-full py-2.5 px-6 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center"
+                  class="w-full py-2.5 sm:py-3 px-4 sm:px-6 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white text-sm sm:text-base font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center"
                 >
                   <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
@@ -209,22 +210,22 @@ export function initAdmin(): void {
       <div id="historyModal" class="fixed inset-0 z-50 hidden">
         <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeHistoryModal()"></div>
         <div class="absolute right-0 top-0 h-full w-full max-w-2xl bg-white shadow-2xl overflow-hidden">
-          <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 bg-gray-50">
+          <div class="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 bg-gray-50">
             <div class="flex items-center">
-              <div class="w-1 h-5 bg-purple-500 rounded-full mr-3"></div>
-              <h2 class="text-lg font-semibold text-gray-800">执行日志</h2>
+              <div class="w-1 h-4 sm:h-5 bg-purple-500 rounded-full mr-2 sm:mr-3"></div>
+              <h2 class="text-base sm:text-lg font-semibold text-gray-800">执行日志</h2>
             </div>
             <button 
               onclick="closeHistoryModal()"
-              class="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              class="p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
-              <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
               </svg>
             </button>
           </div>
-          <div id="historyList" class="p-6 overflow-y-auto" style="height: calc(100vh - 73px);">
-            <div class="text-center text-gray-400 py-8">加载中...</div>
+          <div id="historyList" class="p-4 sm:p-6 overflow-y-auto" style="height: calc(100vh - 60px);">
+            <div class="text-center text-gray-400 py-6 sm:py-8 text-sm">加载中...</div>
           </div>
         </div>
       </div>
@@ -320,17 +321,17 @@ export function initAdmin(): void {
                         log.status === 'failed' ? '失败' :
                         log.status === 'running' ? '运行中' : '待执行';
       
-      const typeText = log.execution_type === 'scheduled' ? '定时任务' : '手动执行';
+      const typeText = log.execution_type === 'scheduled' ? '定时' : '手动';
       const typeColor = log.execution_type === 'scheduled' ? 'bg-purple-100 text-purple-600' : 'bg-blue-100 text-blue-600';
       
       return `
-        <div class="mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-all">
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center">
-              <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-semibold ${typeColor} mr-2">
+        <div class="mb-3 sm:mb-4 p-3 sm:p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-blue-300 transition-all">
+          <div class="flex items-center justify-between mb-2 sm:mb-3">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <span class="inline-flex items-center justify-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-xs font-semibold ${typeColor}">
                 ${typeText}
               </span>
-              <span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusColor}">
+              <span class="inline-flex items-center justify-center px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-xs font-semibold ${statusColor}">
                 ${statusText}
               </span>
             </div>
@@ -339,15 +340,15 @@ export function initAdmin(): void {
             </div>
           </div>
           
-          <div class="space-y-2 text-sm">
+          <div class="space-y-1.5 sm:space-y-2 text-xs sm:text-sm">
             <div class="flex items-center text-gray-600">
-              <span class="font-medium mr-2">日期:</span>
+              <span class="font-medium mr-1 sm:mr-2">日期:</span>
               <span>${log.input_date}</span>
             </div>
             
             ${log.execution_time_ms ? `
             <div class="flex items-center text-gray-600">
-              <span class="font-medium mr-2">耗时:</span>
+              <span class="font-medium mr-1 sm:mr-2">耗时:</span>
               <span>${(log.execution_time_ms / 1000).toFixed(2)}秒</span>
             </div>
             ` : ''}
@@ -355,7 +356,7 @@ export function initAdmin(): void {
             ${log.error_message ? `
             <div class="bg-red-50 border border-red-200 rounded p-2 text-xs text-red-700">
               <div class="font-medium mb-1">错误信息:</div>
-              <div class="font-mono">${log.error_message}</div>
+              <div class="font-mono break-all">${log.error_message}</div>
             </div>
             ` : ''}
             
@@ -366,8 +367,8 @@ export function initAdmin(): void {
             >
               查看输出详情 ▼
             </button>
-            <div id="output-${log.id}" class="hidden mt-2 bg-gray-100 rounded p-3 text-xs font-mono text-gray-700 max-h-48 overflow-auto">
-              <pre>${JSON.stringify(JSON.parse(log.output_data), null, 2)}</pre>
+            <div id="output-${log.id}" class="hidden mt-2 bg-gray-100 rounded p-2 sm:p-3 text-xs font-mono text-gray-700 max-h-48 overflow-auto">
+              <pre class="whitespace-pre-wrap break-all">${JSON.stringify(JSON.parse(log.output_data), null, 2)}</pre>
             </div>
             ` : ''}
           </div>
@@ -412,22 +413,22 @@ export function initAdmin(): void {
   // 渲染配置列表
   function renderConfigList() {
     if (configs.length === 0) {
-      configList.innerHTML = '<div class="text-center text-gray-400 py-4 text-sm">暂无配置，请先保存配置</div>';
+      configList.innerHTML = '<div class="text-center text-gray-400 py-4 text-xs sm:text-sm">暂无配置，请先保存配置</div>';
       return;
     }
 
     configList.innerHTML = configs.map(config => `
-      <div class="flex items-center justify-between p-3 rounded-lg border ${config.is_active ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-gray-50'} hover:shadow-sm transition-all cursor-pointer" data-id="${config.id}">
-        <div class="flex items-center flex-1" onclick="selectConfig(${config.id})">
-          <div class="w-8 h-8 rounded-full ${config.is_active ? 'bg-blue-500' : 'bg-gray-400'} flex items-center justify-center text-white text-xs font-bold mr-3">
+      <div class="flex items-center justify-between p-2.5 sm:p-3 rounded-lg border ${config.is_active ? 'border-blue-500 bg-blue-50' : 'border-gray-200 bg-gray-50'} hover:shadow-sm transition-all cursor-pointer" data-id="${config.id}">
+        <div class="flex items-center flex-1 min-w-0" onclick="selectConfig(${config.id})">
+          <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full ${config.is_active ? 'bg-blue-500' : 'bg-gray-400'} flex items-center justify-center text-white text-xs font-bold mr-2 sm:mr-3 flex-shrink-0">
             ${config.is_active ? '✓' : config.name.charAt(0)}
           </div>
-          <div class="flex-1">
-            <div class="font-medium text-gray-800 text-sm">${config.name}</div>
-            <div class="text-xs text-gray-500">${config.webhook_url ? 'Webhook' : 'ID: ' + config.workflow_id}</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-medium text-gray-800 text-xs sm:text-sm truncate">${config.name}</div>
+            <div class="text-xs text-gray-500 truncate">${config.webhook_url ? 'Webhook' : 'ID: ' + config.workflow_id}</div>
           </div>
         </div>
-        <button onclick="deleteConfig(${config.id})" class="text-red-500 hover:text-red-700 text-sm px-2 py-1">
+        <button onclick="deleteConfig(${config.id})" class="text-red-500 hover:text-red-700 text-xs sm:text-sm px-2 py-1 flex-shrink-0">
           删除
         </button>
       </div>
