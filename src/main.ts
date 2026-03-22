@@ -11,10 +11,8 @@ export function initApp(): void {
   const isManage = urlParams.get('isManage');
   
   // 判断是否显示管理后台按钮
-  // 1. URL参数 isManage=true 时显示
-  // 2. 开发环境（COZE_PROJECT_ENV !== 'PROD'）默认显示
-  const isDev = import.meta.env.VITE_COZE_PROJECT_ENV !== 'PROD';
-  const showManageBtn = isManage === 'true' || (isDev && isManage !== 'false');
+  // 只有 URL参数 isManage=true 时才显示
+  const showManageBtn = isManage === 'true';
 
   // 获取今天的日期
   const today = new Date();
