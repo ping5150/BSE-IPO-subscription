@@ -1,6 +1,9 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_COZE_PROJECT_ENV': JSON.stringify(process.env.COZE_PROJECT_ENV || 'DEV'),
+  },
   server: {
     port: 5000,
     host: '0.0.0.0',

@@ -8,22 +8,23 @@ export function initApp(): void {
 
   // 检查URL参数
   const urlParams = new URLSearchParams(window.location.search);
-  const viewMode = urlParams.get('view');
+  const isManage = urlParams.get('isManage');
   
-  // 如果view=front，显示前台页面；否则默认跳转到管理后台
-  if (viewMode !== 'front') {
-    window.location.href = '/admin.html';
-    return;
-  }
+  // 判断是否显示管理后台按钮
+  // 1. URL参数 isManage=true 时显示
+  // 2. 开发环境（COZE_PROJECT_ENV !== 'PROD'）默认显示
+  const isDev = import.meta.env.VITE_COZE_PROJECT_ENV !== 'PROD';
+  const showManageBtn = isManage === 'true' || (isDev && isManage !== 'false');
 
   // 获取今天的日期
   const today = new Date();
   const defaultDate = today.toISOString().split('T')[0];
 
-  // 前台页面（只有view=front时才显示）
+  // 前台页面（默认显示）
   app.innerHTML = `
     <div class="min-h-screen flex flex-col relative overflow-hidden" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
       
+      ${showManageBtn ? `
       <!-- 管理后台入口按钮 -->
       <div class="absolute top-3 right-3 z-20 sm:top-4 sm:right-4">
         <a 
@@ -38,6 +39,7 @@ export function initApp(): void {
           <span class="sm:hidden">管理</span>
         </a>
       </div>
+      ` : ''}
       
       <!-- 背景装饰元素 -->
       <div class="absolute inset-0 overflow-hidden pointer-events-none">

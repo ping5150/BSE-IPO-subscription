@@ -84,7 +84,7 @@ export function initAdmin(): void {
                 <span class="hidden sm:inline">执行日志</span>
                 <span class="sm:hidden">日志</span>
               </button>
-              <a href="/?view=front" class="text-blue-600 hover:text-blue-700 text-xs sm:text-sm font-medium whitespace-nowrap">
+              <a href="/" class="text-blue-600 hover:text-blue-700 text-xs sm:text-sm font-medium whitespace-nowrap">
                 前台 →
               </a>
             </div>
