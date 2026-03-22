@@ -69,7 +69,8 @@ export function initApp(): void {
       <!-- 中部核心内容区 -->
       <main class="flex-1 z-10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-4 sm:pb-6">
-          <div class="bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-lg animate-slideDown">
+          <div class="max-w-4xl mx-auto">
+            <div class="bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-lg animate-slideDown">
           
           <!-- 日期选择和更新按钮 -->
           <div class="p-3 sm:p-5 border-b border-gray-100 bg-gray-50">
@@ -164,7 +165,7 @@ export function initApp(): void {
             </button>
           </div>
 
-        </div>
+          </div>
         </div>
       </main>
 
