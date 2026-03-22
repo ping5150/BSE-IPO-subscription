@@ -20,11 +20,31 @@ export async function setupViteMiddleware(app: Application) {
       ...viteConfig.server,
       middlewareMode: true,
     },
-    appType: 'spa',
+    appType: 'custom',
   });
 
   // 使用 Vite middleware
   app.use(vite.middlewares);
+
+  // 自定义路由处理
+  app.use(async (req: Request, res: Response, next) => {
+    const url = req.originalUrl;
+
+    // 根据路径决定使用哪个 HTML 文件
+    if (url === '/' || url.startsWith('/?')) {
+      const html = await vite.transformIndexHtml(url, fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf-8'));
+      res.status(200).set({ 'Content-Type': 'text/html' }).end(html);
+      return;
+    }
+
+    if (url === '/admin.html' || url.startsWith('/admin.html?')) {
+      const html = await vite.transformIndexHtml(url, fs.readFileSync(path.resolve(process.cwd(), 'admin.html'), 'utf-8'));
+      res.status(200).set({ 'Content-Type': 'text/html' }).end(html);
+      return;
+    }
+
+    next();
+  });
 
   console.log('🚀 Vite dev server initialized');
 }
@@ -43,13 +63,14 @@ export function setupStaticServer(app: Application) {
   // 1. 服务静态文件（如果存在对应文件则直接返回）
   app.use(express.static(distPath));
 
-  // 2. SPA fallback - 所有未处理的请求返回 index.html
-  // 到达这里的请求说明：
-  //   - 不是 API 请求（已被前面注册的路由处理）
-  //   - 不是静态文件（express.static 未找到对应文件）
-  //   - 需要返回 index.html 让前端路由处理
-  app.use((_req: Request, res: Response) => {
+  // 2. 处理根路径请求
+  app.get('/', (_req: Request, res: Response) => {
     res.sendFile(path.join(distPath, 'index.html'));
+  });
+
+  // 3. 处理 /admin 请求，返回 admin.html
+  app.get('/admin', (_req: Request, res: Response) => {
+    res.sendFile(path.join(distPath, 'admin.html'));
   });
 
   console.log('📦 Serving static files from dist/');

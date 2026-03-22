@@ -28,7 +28,7 @@ export function initApp(): void {
       <!-- 管理后台入口按钮 -->
       <div class="absolute top-3 right-3 z-20 sm:top-4 sm:right-4">
         <a 
-          href="/admin.html" 
+          href="/admin" 
           class="inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white text-xs sm:text-sm font-medium rounded-lg transition-all"
         >
           <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -1,8 +1,17 @@
 import { defineConfig } from 'vite';
+import { resolve } from 'path';
 
 export default defineConfig({
   define: {
     'import.meta.env.VITE_COZE_PROJECT_ENV': JSON.stringify(process.env.COZE_PROJECT_ENV || 'DEV'),
+  },
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        admin: resolve(__dirname, 'admin.html'),
+      },
+    },
   },
   server: {
     port: 5000,
