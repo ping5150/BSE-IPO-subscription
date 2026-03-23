@@ -155,13 +155,31 @@ export function initAdmin(): void {
                   <label for="apiKey" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
                     API Key
                   </label>
-                  <input 
-                    type="password" 
-                    id="apiKey" 
-                    placeholder="请输入扣子 API Key"
-                    value="${DEFAULT_API_KEY}"
-                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
-                  />
+                  <div class="relative">
+                    <input 
+                      type="password" 
+                      id="apiKey" 
+                      placeholder="请输入扣子 API Key"
+                      value="${DEFAULT_API_KEY}"
+                      class="w-full px-3 sm:px-4 py-2 sm:py-2.5 pr-10 sm:pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
+                    />
+                    <button 
+                      type="button"
+                      id="toggleApiKeyBtn"
+                      class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                      title="显示/隐藏 API Key"
+                    >
+                      <!-- 眼睛闭合图标 -->
+                      <svg id="eyeOffIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                      </svg>
+                      <!-- 眼睛睁开图标 (默认隐藏) -->
+                      <svg id="eyeOnIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                      </svg>
+                    </button>
+                  </div>
                 </div>
 
                 <div>
@@ -350,6 +368,11 @@ export function initAdmin(): void {
   const addConfigBtn = document.getElementById('addConfigBtn') as HTMLButtonElement;
   const configList = document.getElementById('configList') as HTMLDivElement;
   const showHistoryBtn = document.getElementById('showHistoryBtn') as HTMLButtonElement;
+
+  // API Key 显示/隐藏相关元素
+  const toggleApiKeyBtn = document.getElementById('toggleApiKeyBtn') as HTMLButtonElement;
+  const eyeOffIcon = document.getElementById('eyeOffIcon') as HTMLElement;
+  const eyeOnIcon = document.getElementById('eyeOnIcon') as HTMLElement;
 
   let currentConfigId: number | null = null;
   let configs: WorkflowConfig[] = [];
@@ -597,6 +620,14 @@ export function initAdmin(): void {
       showStatus('删除失败', 'error');
     }
   }
+
+  // API Key 显示/隐藏切换
+  toggleApiKeyBtn.addEventListener('click', () => {
+    const isPassword = apiKeyInput.type === 'password';
+    apiKeyInput.type = isPassword ? 'text' : 'password';
+    eyeOffIcon.classList.toggle('hidden', isPassword);
+    eyeOnIcon.classList.toggle('hidden', !isPassword);
+  });
 
   // 新增配置
   addConfigBtn.addEventListener('click', () => {
