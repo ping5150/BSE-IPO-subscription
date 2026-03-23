@@ -247,29 +247,64 @@ export function initAdmin(): void {
                   </label>
                 </div>
 
-                <!-- Cron 表达式 -->
+                <!-- 执行时间 -->
                 <div>
-                  <label for="cronExpression" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
-                    执行时间 (Cron 表达式)
+                  <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                    执行时间
                   </label>
-                  <div class="flex gap-2">
-                    <input 
-                      type="text" 
-                      id="cronExpression" 
-                      placeholder="例如：0 8 * * *"
-                      class="flex-1 px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
-                    />
-                    <button 
-                      id="validateCronBtn"
-                      class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-all"
-                    >
-                      验证
-                    </button>
+                  
+                  <!-- 预设选项 -->
+                  <div class="mb-3">
+                    <label class="block text-xs text-gray-500 mb-1.5">快速选择</label>
+                    <div class="grid grid-cols-3 gap-2">
+                      <button type="button" data-time="6" class="preset-btn px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-gray-700">
+                        每天 06:00
+                      </button>
+                      <button type="button" data-time="8" class="preset-btn px-3 py-2 text-xs sm:text-sm border border-blue-500 bg-blue-50 rounded-lg transition-all text-blue-600 font-medium">
+                        每天 08:00
+                      </button>
+                      <button type="button" data-time="9" class="preset-btn px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-gray-700">
+                        每天 09:00
+                      </button>
+                      <button type="button" data-time="12" class="preset-btn px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-gray-700">
+                        每天 12:00
+                      </button>
+                      <button type="button" data-time="18" class="preset-btn px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-gray-700">
+                        每天 18:00
+                      </button>
+                      <button type="button" data-time="custom" class="preset-btn px-3 py-2 text-xs sm:text-sm border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-all text-gray-700">
+                        自定义
+                      </button>
+                    </div>
                   </div>
-                  <p id="cronDescription" class="mt-1 text-xs text-gray-500"></p>
-                  <p class="mt-1 text-xs text-gray-400">
-                    格式：分 时 日 月 周（例如：0 8 * * * 表示每天8点执行）
-                  </p>
+                  
+                  <!-- 自定义时间选择 -->
+                  <div id="customTimePicker" class="hidden">
+                    <label class="block text-xs text-gray-500 mb-1.5">自定义时间</label>
+                    <div class="flex items-center gap-2">
+                      <select 
+                        id="scheduleHour" 
+                        class="flex-1 px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900"
+                      >
+                        ${Array.from({length: 24}, (_, i) => `<option value="${i}">${i.toString().padStart(2, '0')}点</option>`).join('')}
+                      </select>
+                      <span class="text-gray-500">:</span>
+                      <select 
+                        id="scheduleMinute" 
+                        class="flex-1 px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm text-gray-900"
+                      >
+                        ${Array.from({length: 60}, (_, i) => i % 5 === 0 ? `<option value="${i}">${i.toString().padStart(2, '0')}分</option>` : '').join('')}
+                      </select>
+                    </div>
+                  </div>
+                  
+                  <!-- 隐藏的 cron 表达式输入 -->
+                  <input type="hidden" id="cronExpression" value="0 8 * * *" />
+                  
+                  <!-- 当前设置显示 -->
+                  <div class="mt-3 p-2 bg-gray-50 rounded-lg">
+                    <p class="text-xs text-gray-500">当前设置：<span id="cronDescription" class="font-medium text-gray-700">每天 08:00 执行</span></p>
+                  </div>
                 </div>
 
                 <!-- 时区 -->
@@ -728,12 +763,73 @@ export function initAdmin(): void {
   const lastRunTimeEl = document.getElementById('lastRunTime') as HTMLParagraphElement;
   const lastRunStatusEl = document.getElementById('lastRunStatus') as HTMLParagraphElement;
   const nextRunTimeEl = document.getElementById('nextRunTime') as HTMLParagraphElement;
-  const cronDescriptionEl = document.getElementById('cronDescription') as HTMLParagraphElement;
-  const validateCronBtn = document.getElementById('validateCronBtn') as HTMLButtonElement;
+  const cronDescriptionEl = document.getElementById('cronDescription') as HTMLSpanElement;
   const saveSchedulerBtn = document.getElementById('saveSchedulerBtn') as HTMLButtonElement;
   const saveSchedulerText = document.getElementById('saveSchedulerText') as HTMLSpanElement;
   const triggerSchedulerBtn = document.getElementById('triggerSchedulerBtn') as HTMLButtonElement;
   const triggerSchedulerText = document.getElementById('triggerSchedulerText') as HTMLSpanElement;
+  
+  // 新增时间选择相关元素
+  const customTimePicker = document.getElementById('customTimePicker') as HTMLDivElement;
+  const scheduleHourSelect = document.getElementById('scheduleHour') as HTMLSelectElement;
+  const scheduleMinuteSelect = document.getElementById('scheduleMinute') as HTMLSelectElement;
+  const presetBtns = document.querySelectorAll('.preset-btn');
+
+  // 当前选中的时间
+  let selectedHour = 8;
+  let selectedMinute = 0;
+
+  // 更新预设按钮样式
+  function updatePresetBtnStyle(selectedTime: string) {
+    presetBtns.forEach(btn => {
+      const time = btn.getAttribute('data-time');
+      if (time === selectedTime) {
+        btn.classList.remove('border-gray-300', 'text-gray-700');
+        btn.classList.add('border-blue-500', 'bg-blue-50', 'text-blue-600', 'font-medium');
+      } else {
+        btn.classList.add('border-gray-300', 'text-gray-700');
+        btn.classList.remove('border-blue-500', 'bg-blue-50', 'text-blue-600', 'font-medium');
+      }
+    });
+  }
+
+  // 更新 cron 表达式和描述
+  function updateCronExpression() {
+    const cronExp = `${selectedMinute} ${selectedHour} * * *`;
+    cronExpressionInput.value = cronExp;
+    cronDescriptionEl.textContent = `每天 ${selectedHour.toString().padStart(2, '0')}:${selectedMinute.toString().padStart(2, '0')} 执行`;
+  }
+
+  // 预设按钮点击事件
+  presetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const time = btn.getAttribute('data-time');
+      
+      if (time === 'custom') {
+        // 显示自定义时间选择器
+        customTimePicker.classList.remove('hidden');
+        updatePresetBtnStyle('custom');
+      } else {
+        // 隐藏自定义时间选择器
+        customTimePicker.classList.add('hidden');
+        selectedHour = parseInt(time || '8');
+        selectedMinute = 0;
+        updateCronExpression();
+        updatePresetBtnStyle(time || '8');
+      }
+    });
+  });
+
+  // 自定义时间选择器变化事件
+  scheduleHourSelect.addEventListener('change', () => {
+    selectedHour = parseInt(scheduleHourSelect.value);
+    updateCronExpression();
+  });
+
+  scheduleMinuteSelect.addEventListener('change', () => {
+    selectedMinute = parseInt(scheduleMinuteSelect.value);
+    updateCronExpression();
+  });
 
   // 加载定时任务配置
   async function loadSchedulerConfig() {
@@ -743,9 +839,33 @@ export function initAdmin(): void {
       
       if (result.success && result.data) {
         const config = result.data;
-        cronExpressionInput.value = config.cron_expression || '0 8 * * *';
+        const cronExp = config.cron_expression || '0 8 * * *';
+        cronExpressionInput.value = cronExp;
         timezoneSelect.value = config.timezone || 'Asia/Shanghai';
         schedulerToggle.checked = config.is_enabled;
+        
+        // 解析 cron 表达式，更新时间选择器
+        const parts = cronExp.split(' ');
+        if (parts.length >= 2) {
+          selectedMinute = parseInt(parts[0]) || 0;
+          selectedHour = parseInt(parts[1]) || 8;
+          
+          scheduleHourSelect.value = selectedHour.toString();
+          scheduleMinuteSelect.value = selectedMinute.toString();
+          
+          // 更新描述
+          cronDescriptionEl.textContent = `每天 ${selectedHour.toString().padStart(2, '0')}:${selectedMinute.toString().padStart(2, '0')} 执行`;
+          
+          // 检查是否是预设时间
+          const presetTime = ['6', '8', '9', '12', '18'].includes(selectedHour.toString()) && selectedMinute === 0;
+          if (presetTime) {
+            customTimePicker.classList.add('hidden');
+            updatePresetBtnStyle(selectedHour.toString());
+          } else {
+            customTimePicker.classList.remove('hidden');
+            updatePresetBtnStyle('custom');
+          }
+        }
         
         updateSchedulerStatus(config.is_enabled);
         
@@ -798,38 +918,6 @@ export function initAdmin(): void {
     }
   }
 
-  // 验证 Cron 表达式
-  validateCronBtn.addEventListener('click', async () => {
-    const cronExpression = cronExpressionInput.value.trim();
-    
-    if (!cronExpression) {
-      cronDescriptionEl.textContent = '请输入 Cron 表达式';
-      cronDescriptionEl.className = 'mt-1 text-xs text-red-500';
-      return;
-    }
-
-    try {
-      const response = await fetch('/api/scheduler/validate-cron', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cronExpression }),
-      });
-
-      const result = await response.json();
-      
-      if (result.success && result.data.isValid) {
-        cronDescriptionEl.textContent = result.data.description || '表达式有效';
-        cronDescriptionEl.className = 'mt-1 text-xs text-green-600';
-      } else {
-        cronDescriptionEl.textContent = '无效的 Cron 表达式';
-        cronDescriptionEl.className = 'mt-1 text-xs text-red-500';
-      }
-    } catch (error) {
-      cronDescriptionEl.textContent = '验证失败';
-      cronDescriptionEl.className = 'mt-1 text-xs text-red-500';
-    }
-  });
-
   // 开关切换事件
   schedulerToggle.addEventListener('change', () => {
     updateSchedulerStatus(schedulerToggle.checked);
@@ -842,7 +930,7 @@ export function initAdmin(): void {
     const isEnabled = schedulerToggle.checked;
 
     if (!cronExpression) {
-      showStatus('请输入 Cron 表达式', 'error');
+      showStatus('请选择执行时间', 'error');
       return;
     }
 
@@ -850,21 +938,6 @@ export function initAdmin(): void {
     saveSchedulerText.textContent = '保存中...';
 
     try {
-      // 先验证 cron 表达式
-      const validateResponse = await fetch('/api/scheduler/validate-cron', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ cronExpression }),
-      });
-      const validateResult = await validateResponse.json();
-      
-      if (!validateResult.success || !validateResult.data.isValid) {
-        showStatus('无效的 Cron 表达式', 'error');
-        saveSchedulerBtn.disabled = false;
-        saveSchedulerText.textContent = '保存定时配置';
-        return;
-      }
-
       // 保存配置
       const response = await fetch('/api/scheduler/config', {
         method: 'PUT',
