@@ -201,6 +201,112 @@ export function initAdmin(): void {
                 </button>
               </div>
             </div>
+
+            <!-- 定时任务配置 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-gray-50">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <div class="w-1 h-4 sm:h-5 bg-purple-500 rounded-full mr-2 sm:mr-3"></div>
+                    <h2 class="text-base sm:text-lg font-semibold text-gray-800">定时任务</h2>
+                  </div>
+                  <div id="schedulerStatus" class="flex items-center gap-2">
+                    <!-- 状态指示器 -->
+                  </div>
+                </div>
+              </div>
+              
+              <div class="p-4 sm:p-6 space-y-4 sm:space-y-5">
+                <!-- 任务状态 -->
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div class="flex items-center">
+                    <div id="schedulerIndicator" class="w-3 h-3 rounded-full bg-gray-300 mr-2"></div>
+                    <span id="schedulerStatusText" class="text-sm text-gray-600">加载中...</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="schedulerToggle" class="sr-only peer" />
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                  </label>
+                </div>
+
+                <!-- Cron 表达式 -->
+                <div>
+                  <label for="cronExpression" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                    执行时间 (Cron 表达式)
+                  </label>
+                  <div class="flex gap-2">
+                    <input 
+                      type="text" 
+                      id="cronExpression" 
+                      placeholder="例如：0 8 * * *"
+                      class="flex-1 px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
+                    />
+                    <button 
+                      id="validateCronBtn"
+                      class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-all"
+                    >
+                      验证
+                    </button>
+                  </div>
+                  <p id="cronDescription" class="mt-1 text-xs text-gray-500"></p>
+                  <p class="mt-1 text-xs text-gray-400">
+                    格式：分 时 日 月 周（例如：0 8 * * * 表示每天8点执行）
+                  </p>
+                </div>
+
+                <!-- 时区 -->
+                <div>
+                  <label for="timezone" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                    时区
+                  </label>
+                  <select 
+                    id="timezone" 
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
+                  >
+                    <option value="Asia/Shanghai">中国标准时间 (Asia/Shanghai)</option>
+                    <option value="Asia/Tokyo">日本标准时间 (Asia/Tokyo)</option>
+                    <option value="America/New_York">美国东部时间 (America/New_York)</option>
+                    <option value="Europe/London">英国时间 (Europe/London)</option>
+                  </select>
+                </div>
+
+                <!-- 执行记录 -->
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="p-3 bg-gray-50 rounded-lg">
+                    <p class="text-xs text-gray-500">上次执行</p>
+                    <p id="lastRunTime" class="text-sm font-medium text-gray-800 mt-1">-</p>
+                    <p id="lastRunStatus" class="text-xs mt-1">-</p>
+                  </div>
+                  <div class="p-3 bg-gray-50 rounded-lg">
+                    <p class="text-xs text-gray-500">下次执行</p>
+                    <p id="nextRunTime" class="text-sm font-medium text-gray-800 mt-1">-</p>
+                  </div>
+                </div>
+
+                <!-- 保存配置按钮 -->
+                <button 
+                  id="saveSchedulerBtn" 
+                  class="w-full py-2.5 sm:py-3 px-4 sm:px-6 bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white text-sm sm:text-base font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center"
+                >
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                  </svg>
+                  <span id="saveSchedulerText">保存定时配置</span>
+                </button>
+
+                <!-- 手动触发按钮 -->
+                <button 
+                  id="triggerSchedulerBtn" 
+                  class="w-full py-2 sm:py-2.5 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-lg transition-all flex items-center justify-center"
+                >
+                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <span id="triggerSchedulerText">立即执行一次</span>
+                </button>
+              </div>
+            </div>
           </div>
 
         </div>
@@ -565,6 +671,210 @@ export function initAdmin(): void {
 
   // 初始化加载配置
   loadConfigs();
+
+  // ==================== 定时任务配置管理 ====================
+
+  // 获取定时任务相关元素
+  const schedulerToggle = document.getElementById('schedulerToggle') as HTMLInputElement;
+  const cronExpressionInput = document.getElementById('cronExpression') as HTMLInputElement;
+  const timezoneSelect = document.getElementById('timezone') as HTMLSelectElement;
+  const schedulerIndicator = document.getElementById('schedulerIndicator') as HTMLDivElement;
+  const schedulerStatusText = document.getElementById('schedulerStatusText') as HTMLSpanElement;
+  const lastRunTimeEl = document.getElementById('lastRunTime') as HTMLParagraphElement;
+  const lastRunStatusEl = document.getElementById('lastRunStatus') as HTMLParagraphElement;
+  const nextRunTimeEl = document.getElementById('nextRunTime') as HTMLParagraphElement;
+  const cronDescriptionEl = document.getElementById('cronDescription') as HTMLParagraphElement;
+  const validateCronBtn = document.getElementById('validateCronBtn') as HTMLButtonElement;
+  const saveSchedulerBtn = document.getElementById('saveSchedulerBtn') as HTMLButtonElement;
+  const saveSchedulerText = document.getElementById('saveSchedulerText') as HTMLSpanElement;
+  const triggerSchedulerBtn = document.getElementById('triggerSchedulerBtn') as HTMLButtonElement;
+  const triggerSchedulerText = document.getElementById('triggerSchedulerText') as HTMLSpanElement;
+
+  // 加载定时任务配置
+  async function loadSchedulerConfig() {
+    try {
+      const response = await fetch('/api/scheduler/config');
+      const result = await response.json();
+      
+      if (result.success && result.data) {
+        const config = result.data;
+        cronExpressionInput.value = config.cron_expression || '0 8 * * *';
+        timezoneSelect.value = config.timezone || 'Asia/Shanghai';
+        schedulerToggle.checked = config.is_enabled;
+        
+        updateSchedulerStatus(config.is_enabled);
+        
+        if (config.last_run_at) {
+          lastRunTimeEl.textContent = formatDateTime(config.last_run_at);
+        }
+        if (config.last_run_status) {
+          const statusColor = config.last_run_status === 'success' ? 'text-green-600' :
+                             config.last_run_status === 'failed' ? 'text-red-600' : 'text-gray-600';
+          const statusText = config.last_run_status === 'success' ? '执行成功' :
+                            config.last_run_status === 'failed' ? '执行失败' : '未知';
+          lastRunStatusEl.innerHTML = `<span class="${statusColor}">${statusText}</span>`;
+        }
+        if (config.next_run_at) {
+          nextRunTimeEl.textContent = formatDateTime(config.next_run_at);
+        }
+      }
+    } catch (error) {
+      console.error('加载定时任务配置失败:', error);
+    }
+  }
+
+  // 更新定时任务状态显示
+  function updateSchedulerStatus(isEnabled: boolean) {
+    if (isEnabled) {
+      schedulerIndicator.className = 'w-3 h-3 rounded-full bg-green-500 mr-2 animate-pulse';
+      schedulerStatusText.textContent = '已启用';
+      schedulerStatusText.className = 'text-sm text-green-600';
+    } else {
+      schedulerIndicator.className = 'w-3 h-3 rounded-full bg-gray-400 mr-2';
+      schedulerStatusText.textContent = '已禁用';
+      schedulerStatusText.className = 'text-sm text-gray-500';
+    }
+  }
+
+  // 格式化日期时间
+  function formatDateTime(isoString: string): string {
+    try {
+      const date = new Date(isoString);
+      return date.toLocaleString('zh-CN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: 'Asia/Shanghai'
+      });
+    } catch {
+      return '-';
+    }
+  }
+
+  // 验证 Cron 表达式
+  validateCronBtn.addEventListener('click', async () => {
+    const cronExpression = cronExpressionInput.value.trim();
+    
+    if (!cronExpression) {
+      cronDescriptionEl.textContent = '请输入 Cron 表达式';
+      cronDescriptionEl.className = 'mt-1 text-xs text-red-500';
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/scheduler/validate-cron', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cronExpression }),
+      });
+
+      const result = await response.json();
+      
+      if (result.success && result.data.isValid) {
+        cronDescriptionEl.textContent = result.data.description || '表达式有效';
+        cronDescriptionEl.className = 'mt-1 text-xs text-green-600';
+      } else {
+        cronDescriptionEl.textContent = '无效的 Cron 表达式';
+        cronDescriptionEl.className = 'mt-1 text-xs text-red-500';
+      }
+    } catch (error) {
+      cronDescriptionEl.textContent = '验证失败';
+      cronDescriptionEl.className = 'mt-1 text-xs text-red-500';
+    }
+  });
+
+  // 开关切换事件
+  schedulerToggle.addEventListener('change', () => {
+    updateSchedulerStatus(schedulerToggle.checked);
+  });
+
+  // 保存定时任务配置
+  saveSchedulerBtn.addEventListener('click', async () => {
+    const cronExpression = cronExpressionInput.value.trim();
+    const timezone = timezoneSelect.value;
+    const isEnabled = schedulerToggle.checked;
+
+    if (!cronExpression) {
+      showStatus('请输入 Cron 表达式', 'error');
+      return;
+    }
+
+    saveSchedulerBtn.disabled = true;
+    saveSchedulerText.textContent = '保存中...';
+
+    try {
+      // 先验证 cron 表达式
+      const validateResponse = await fetch('/api/scheduler/validate-cron', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cronExpression }),
+      });
+      const validateResult = await validateResponse.json();
+      
+      if (!validateResult.success || !validateResult.data.isValid) {
+        showStatus('无效的 Cron 表达式', 'error');
+        return;
+      }
+
+      // 保存配置
+      const response = await fetch('/api/scheduler/config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          cronExpression,
+          timezone,
+          isEnabled,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        showStatus(result.message || '定时任务配置已保存', 'success');
+        // 重新加载配置
+        await loadSchedulerConfig();
+      } else {
+        showStatus(result.error || '保存失败', 'error');
+      }
+    } catch (error) {
+      showStatus('保存失败', 'error');
+    } finally {
+      saveSchedulerBtn.disabled = false;
+      saveSchedulerText.textContent = '保存定时配置';
+    }
+  });
+
+  // 手动触发定时任务
+  triggerSchedulerBtn.addEventListener('click', async () => {
+    if (!confirm('确定要立即执行一次定时任务吗？')) return;
+
+    triggerSchedulerBtn.disabled = true;
+    triggerSchedulerText.textContent = '执行中...';
+
+    try {
+      const response = await fetch('/api/scheduler/trigger', {
+        method: 'POST',
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        showStatus('定时任务已触发执行', 'success');
+      } else {
+        showStatus(result.error || '触发失败', 'error');
+      }
+    } catch (error) {
+      showStatus('触发失败', 'error');
+    } finally {
+      triggerSchedulerBtn.disabled = false;
+      triggerSchedulerText.textContent = '立即执行一次';
+    }
+  });
+
+  // 初始化加载定时任务配置
+  loadSchedulerConfig();
 
   // 历史记录按钮事件
   showHistoryBtn.addEventListener('click', showHistoryModal);

@@ -37,7 +37,8 @@ export async function setupViteMiddleware(app: Application) {
       return;
     }
 
-    if (url === '/admin.html' || url.startsWith('/admin.html?')) {
+    // 处理 /admin 和 /admin.html
+    if (url === '/admin' || url === '/admin.html' || url.startsWith('/admin?') || url.startsWith('/admin.html?')) {
       const html = await vite.transformIndexHtml(url, fs.readFileSync(path.resolve(process.cwd(), 'admin.html'), 'utf-8'));
       res.status(200).set({ 'Content-Type': 'text/html' }).end(html);
       return;

@@ -562,4 +562,142 @@ router.post('/api/workflow/logs', async (req, res) => {
   }
 });
 
+// ==================== 定时任务配置管理 ====================
+
+import cron from 'node-cron';
+import { workflowScheduler } from '../scheduler';
+
+// 获取定时任务配置
+router.get('/api/scheduler/config', async (req, res) => {
+  try {
+    const client = getSupabaseClient();
+    const { data, error } = await client
+      .from('scheduler_configs')
+      .select('*')
+      .limit(1)
+      .single();
+
+    if (error) {
+      console.error('[Scheduler Config] Error:', error);
+      return res.status(500).json({ error: '获取定时任务配置失败' });
+    }
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error('[Scheduler Config] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '获取定时任务配置失败' });
+  }
+});
+
+// 更新定时任务配置
+router.put('/api/scheduler/config', async (req, res) => {
+  try {
+    const { cronExpression, timezone, isEnabled, name } = req.body;
+
+    // 验证 cron 表达式
+    if (cronExpression && !cron.validate(cronExpression)) {
+      return res.status(400).json({ error: '无效的 cron 表达式' });
+    }
+
+    const client = getSupabaseClient();
+    
+    // 先获取现有配置
+    const { data: existingConfig, error: fetchError } = await client
+      .from('scheduler_configs')
+      .select('*')
+      .limit(1)
+      .single();
+
+    if (fetchError || !existingConfig) {
+      return res.status(404).json({ error: '定时任务配置不存在' });
+    }
+
+    // 更新配置
+    const updateData: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (cronExpression !== undefined) updateData.cron_expression = cronExpression;
+    if (timezone !== undefined) updateData.timezone = timezone;
+    if (isEnabled !== undefined) updateData.is_enabled = isEnabled;
+    if (name !== undefined) updateData.name = name;
+
+    const { data, error } = await client
+      .from('scheduler_configs')
+      .update(updateData)
+      .eq('id', existingConfig.id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('[Update Scheduler Config] Error:', error);
+      return res.status(500).json({ error: '更新定时任务配置失败' });
+    }
+
+    res.json({ success: true, data, message: '配置已更新，将在5分钟内生效' });
+  } catch (error) {
+    console.error('[Update Scheduler Config] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '更新定时任务配置失败' });
+  }
+});
+
+// 获取定时任务状态
+router.get('/api/scheduler/status', (req, res) => {
+  try {
+    const status = workflowScheduler.getStatus();
+    res.json({ success: true, data: status });
+  } catch (error) {
+    console.error('[Scheduler Status] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '获取定时任务状态失败' });
+  }
+});
+
+// 手动触发定时任务
+router.post('/api/scheduler/trigger', async (req, res) => {
+  try {
+    await workflowScheduler.triggerManually();
+    res.json({ success: true, message: '定时任务已手动触发' });
+  } catch (error) {
+    console.error('[Scheduler Trigger] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '触发定时任务失败' });
+  }
+});
+
+// 验证 cron 表达式
+router.post('/api/scheduler/validate-cron', (req, res) => {
+  try {
+    const { cronExpression } = req.body;
+    
+    if (!cronExpression) {
+      return res.status(400).json({ error: '缺少 cron 表达式' });
+    }
+
+    const isValid = cron.validate(cronExpression);
+    
+    // 解析 cron 表达式的含义
+    const parts = cronExpression.split(' ');
+    let description = '';
+    
+    if (parts.length === 5) {
+      const [minute, hour, dayOfMonth, month, dayOfWeek] = parts;
+      
+      if (dayOfMonth === '*' && month === '*' && dayOfWeek === '*') {
+        if (minute === '0') {
+          description = `每天 ${hour} 点执行`;
+        } else {
+          description = `每天 ${hour}:${minute.padStart(2, '0')} 执行`;
+        }
+      } else if (dayOfWeek !== '*') {
+        const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        const dayNames = dayOfWeek.split(',').map((d: string) => weekdays[parseInt(d)] || d).join('、');
+        description = `每${dayNames} ${hour}:${minute.padStart(2, '0')} 执行`;
+      } else {
+        description = `每月 ${dayOfMonth} 号 ${hour}:${minute.padStart(2, '0')} 执行`;
+      }
+    }
+
+    res.json({ success: true, data: { isValid, description } });
+  } catch (error) {
+    console.error('[Validate Cron] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '验证失败' });
+  }
+});
+
 export default router;
