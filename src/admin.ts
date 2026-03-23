@@ -658,12 +658,26 @@ export function initAdmin(): void {
         showStatus(currentConfigId ? '配置已更新' : '配置已保存', 'success');
         await loadConfigs();
         currentConfigId = result.data.id;
+        
+        // 成功反馈
+        saveConfigText.textContent = '已保存 ✓';
+        saveConfigBtn.classList.remove('from-green-500', 'to-green-600', 'hover:from-green-600', 'hover:to-green-700');
+        saveConfigBtn.classList.add('from-emerald-500', 'to-emerald-600');
+        
+        // 2秒后恢复按钮状态
+        setTimeout(() => {
+          saveConfigText.textContent = '保存配置';
+          saveConfigBtn.classList.remove('from-emerald-500', 'to-emerald-600');
+          saveConfigBtn.classList.add('from-green-500', 'to-green-600', 'hover:from-green-600', 'hover:to-green-700');
+          saveConfigBtn.disabled = false;
+        }, 2000);
       } else {
         showStatus(result.error || '保存失败', 'error');
+        saveConfigBtn.disabled = false;
+        saveConfigText.textContent = '保存配置';
       }
     } catch (error) {
       showStatus('保存失败', 'error');
-    } finally {
       saveConfigBtn.disabled = false;
       saveConfigText.textContent = '保存配置';
     }
@@ -815,6 +829,8 @@ export function initAdmin(): void {
       
       if (!validateResult.success || !validateResult.data.isValid) {
         showStatus('无效的 Cron 表达式', 'error');
+        saveSchedulerBtn.disabled = false;
+        saveSchedulerText.textContent = '保存定时配置';
         return;
       }
 
@@ -835,12 +851,26 @@ export function initAdmin(): void {
         showStatus(result.message || '定时任务配置已保存', 'success');
         // 重新加载配置
         await loadSchedulerConfig();
+        
+        // 成功反馈
+        saveSchedulerText.textContent = '已保存 ✓';
+        saveSchedulerBtn.classList.remove('from-purple-500', 'to-purple-600', 'hover:from-purple-600', 'hover:to-purple-700');
+        saveSchedulerBtn.classList.add('from-emerald-500', 'to-emerald-600');
+        
+        // 2秒后恢复按钮状态
+        setTimeout(() => {
+          saveSchedulerText.textContent = '保存定时配置';
+          saveSchedulerBtn.classList.remove('from-emerald-500', 'to-emerald-600');
+          saveSchedulerBtn.classList.add('from-purple-500', 'to-purple-600', 'hover:from-purple-600', 'hover:to-purple-700');
+          saveSchedulerBtn.disabled = false;
+        }, 2000);
       } else {
         showStatus(result.error || '保存失败', 'error');
+        saveSchedulerBtn.disabled = false;
+        saveSchedulerText.textContent = '保存定时配置';
       }
     } catch (error) {
       showStatus('保存失败', 'error');
-    } finally {
       saveSchedulerBtn.disabled = false;
       saveSchedulerText.textContent = '保存定时配置';
     }
