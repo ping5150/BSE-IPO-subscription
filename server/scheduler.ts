@@ -208,30 +208,40 @@ export class WorkflowScheduler {
    * 执行工作流
    */
   private async executeWorkflow() {
-    if (!this.config) {
-      console.error('[Scheduler] 配置未初始化');
-      return;
-    }
-
     const startTime = Date.now();
 
     try {
+      // 每次执行时从数据库获取最新的工作流配置
+      const client = getSupabaseClient();
+      const { data: workflowConfig, error } = await client
+        .from('workflow_configs')
+        .select('*')
+        .eq('is_active', true)
+        .limit(1)
+        .single();
+
+      if (error || !workflowConfig) {
+        console.error('[Scheduler] 未找到有效的工作流配置');
+        await this.updateRunStatus('failed', 0);
+        return;
+      }
+
       const today = new Date();
       const currentDate = today.toISOString().split('T')[0];
 
       console.log(`[Scheduler] 执行日期: ${currentDate}`);
 
-      // 调用内部API执行工作流
-      const response = await fetch(`${this.config.workflowUrl}/api/workflow/run`, {
+      // 调用内部API执行工作流，使用数据库中最新的配置
+      const response = await fetch(`${this.config?.workflowUrl || `http://localhost:5000`}/api/workflow/run`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           current_date: currentDate,
-          api_key: this.config.apiKey,
-          webhook_url: this.config.webhookUrl,
-          workflow_id: this.config.workflowId,
+          api_key: workflowConfig.api_key,
+          webhook_url: workflowConfig.webhook_url,
+          workflow_id: workflowConfig.workflow_id,
           execution_type: 'scheduled',
         }),
       });
