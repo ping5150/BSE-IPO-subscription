@@ -577,9 +577,19 @@ router.get('/api/scheduler/config', async (req, res) => {
       .limit(1)
       .single();
 
-    if (error) {
-      console.error('[Scheduler Config] Error:', error);
-      return res.status(500).json({ error: '获取定时任务配置失败' });
+    // 如果没有配置，返回默认配置
+    if (error || !data) {
+      const defaultConfig = {
+        id: null,
+        name: '每日公告更新',
+        cron_expression: '0 8 * * *',
+        timezone: 'Asia/Shanghai',
+        is_enabled: true,
+        last_run_at: null,
+        next_run_at: null,
+        last_run_status: null,
+      };
+      return res.json({ success: true, data: defaultConfig });
     }
 
     res.json({ success: true, data });
@@ -589,7 +599,7 @@ router.get('/api/scheduler/config', async (req, res) => {
   }
 });
 
-// 更新定时任务配置
+// 更新或创建定时任务配置（upsert）
 router.put('/api/scheduler/config', async (req, res) => {
   try {
     const { cronExpression, timezone, isEnabled, name } = req.body;
@@ -602,39 +612,55 @@ router.put('/api/scheduler/config', async (req, res) => {
     const client = getSupabaseClient();
     
     // 先获取现有配置
-    const { data: existingConfig, error: fetchError } = await client
+    const { data: existingConfig } = await client
       .from('scheduler_configs')
       .select('*')
       .limit(1)
       .single();
 
-    if (fetchError || !existingConfig) {
-      return res.status(404).json({ error: '定时任务配置不存在' });
+    let data, error;
+
+    if (existingConfig) {
+      // 更新现有配置
+      const updateData: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (cronExpression !== undefined) updateData.cron_expression = cronExpression;
+      if (timezone !== undefined) updateData.timezone = timezone;
+      if (isEnabled !== undefined) updateData.is_enabled = isEnabled;
+      if (name !== undefined) updateData.name = name;
+
+      const result = await client
+        .from('scheduler_configs')
+        .update(updateData)
+        .eq('id', existingConfig.id)
+        .select()
+        .single();
+      data = result.data;
+      error = result.error;
+    } else {
+      // 创建新配置
+      const result = await client
+        .from('scheduler_configs')
+        .insert({
+          name: name || '每日公告更新',
+          cron_expression: cronExpression || '0 8 * * *',
+          timezone: timezone || 'Asia/Shanghai',
+          is_enabled: isEnabled !== undefined ? isEnabled : true,
+        })
+        .select()
+        .single();
+      data = result.data;
+      error = result.error;
     }
-
-    // 更新配置
-    const updateData: Record<string, unknown> = { updated_at: new Date().toISOString() };
-    if (cronExpression !== undefined) updateData.cron_expression = cronExpression;
-    if (timezone !== undefined) updateData.timezone = timezone;
-    if (isEnabled !== undefined) updateData.is_enabled = isEnabled;
-    if (name !== undefined) updateData.name = name;
-
-    const { data, error } = await client
-      .from('scheduler_configs')
-      .update(updateData)
-      .eq('id', existingConfig.id)
-      .select()
-      .single();
 
     if (error) {
       console.error('[Update Scheduler Config] Error:', error);
-      return res.status(500).json({ error: '更新定时任务配置失败' });
+      return res.status(500).json({ error: '保存定时任务配置失败' });
     }
 
-    res.json({ success: true, data, message: '配置已更新，将在5分钟内生效' });
+    res.json({ success: true, data, message: '配置已保存，将在5分钟内生效' });
   } catch (error) {
     console.error('[Update Scheduler Config] Error:', error);
-    res.status(500).json({ error: error instanceof Error ? error.message : '更新定时任务配置失败' });
+    res.status(500).json({ error: error instanceof Error ? error.message : '保存定时任务配置失败' });
   }
 });
 
