@@ -111,29 +111,25 @@ export function initApp(): void {
               <!-- 默认内容 -->
               <div class="bg-blue-50 rounded-xl p-3 sm:p-4">
                 <div class="flex items-center mb-2">
-                  <span class="inline-block bg-blue-500 text-white text-xs px-2 py-1 rounded-md font-medium">周一</span>
-                  <span class="ml-2 font-semibold text-gray-800 text-sm sm:text-base">悦龙科技</span>
+                  <span class="inline-block bg-blue-500 text-white text-xs px-2 py-1 rounded-md font-medium">周三</span>
+                  <span class="ml-2 font-semibold text-gray-800 text-sm sm:text-base">晨光电机</span>
+                  <span class="ml-auto text-xs text-gray-500">920011</span>
                 </div>
-                <p class="text-gray-600 text-xs mb-2">920188 · 2026年3月16日 申购</p>
-                <div class="space-y-1.5 text-sm">
+                <p class="text-gray-600 text-xs mb-2">📅 2026年3月25日 申购</p>
+                <div class="space-y-1 text-xs sm:text-sm mb-2">
                   <p class="text-gray-700">
-                    <span class="text-blue-600">💰</span> 预测门槛 <span class="font-medium text-gray-900">1347.8 万元</span>
-                  </p>
-                </div>
-              </div>
-              
-              <div class="bg-blue-50 rounded-xl p-3 sm:p-4">
-                <div class="flex items-center mb-2">
-                  <span class="inline-block bg-blue-500 text-white text-xs px-2 py-1 rounded-md font-medium">周一</span>
-                  <span class="ml-2 font-semibold text-gray-800 text-sm sm:text-base">隆源股份</span>
-                </div>
-                <p class="text-gray-600 text-xs mb-2">920055 · 2026年3月23日 申购</p>
-                <div class="space-y-1.5 text-sm">
-                  <p class="text-gray-700">
-                    <span class="text-blue-600">💰</span> 顶格 <span class="font-medium text-gray-900">1889.55 万元</span>
+                    <span class="text-blue-600 mr-1.5">💰</span>
+                    <span>顶格 <span class="font-medium text-gray-900">1441.5万元</span></span>
                   </p>
                   <p class="text-gray-700">
-                    <span class="text-blue-600">💰</span> 预测门槛 <span class="font-medium text-gray-900">588 - 627 万元</span>
+                    <span class="text-blue-600 mr-1.5">🎯</span>
+                    <span>门槛 <span class="font-medium text-gray-900">480万元左右至485万元左右</span></span>
+                  </p>
+                </div>
+                <div class="mt-2 pt-2 border-t border-blue-100">
+                  <p class="text-xs text-gray-600 leading-relaxed">
+                    <span class="text-blue-600 font-medium">📋 公司简介：</span>
+                    <span class="text-gray-700">发行价格 15.50 元/股。发行数量 2066.6667 万股。市盈率 14.96 倍。主营业务是微特电机的研发、生产和销售。</span>
                   </p>
                 </div>
               </div>
@@ -161,7 +157,7 @@ export function initApp(): void {
             </div>
             <div id="tipsContent" class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 sm:p-4 border border-amber-100/50">
               <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
-                近期 2 次打新，请提前备好资金
+                近期 1 次打新，请提前备好资金
               </p>
             </div>
             
@@ -228,43 +224,77 @@ export function initApp(): void {
     latestMarkdownContent = markdownContent;
     
     // 解析markdown内容
-    const lines = markdownContent.split('\n');
-    let stocks: Array<{
+    interface StockInfo {
       weekday: string;
       name: string;
       code: string;
       date: string;
       maxAmount: string;
       threshold: string;
-    }> = [];
-    
-    // 支持两种格式的正则表达式：
-    // 1. 周一：隆源股份 (920055,2026-03-23 申购) - 有星期和日期
-    // 2. 族兴新材 (920078, 申购) - 无星期，无具体日期
-    const stockRegex1 = /(周[一二三四五六日])：(.+?)\s*\((\d+),\s*(.+?)\s*申购\)/g;
-    const stockRegex2 = /^(?!周[一二三四五六日])：(.+?)\s*\((\d+),\s*申购\)/gm;
-    
-    let match;
-    
-    // 匹配带星期的格式
-    while ((match = stockRegex1.exec(markdownContent)) !== null) {
-      stocks.push({
-        weekday: match[1],
-        name: match[2].trim(),
-        code: match[3],
-        date: match[4],
-        maxAmount: '',
-        threshold: ''
-      });
+      companyIntro: string;
     }
     
-    // 匹配不带星期的格式（待申购）
-    const lines2 = markdownContent.split('\n');
-    for (const line of lines2) {
-      // 匹配格式：族兴新材 (920078, 申购)
-      const simpleMatch = line.match(/^([^\s(]+)\s*\((\d+),\s*申购\)/);
-      if (simpleMatch && !line.includes('周')) {
-        // 检查是否已经添加过（避免重复）
+    const stocks: StockInfo[] = [];
+    const lines = markdownContent.split('\n');
+    
+    // 按段落分组（空行分隔）
+    const paragraphs: string[] = [];
+    let currentParagraph = '';
+    
+    for (const line of lines) {
+      if (line.trim() === '') {
+        if (currentParagraph.trim()) {
+          paragraphs.push(currentParagraph.trim());
+          currentParagraph = '';
+        }
+      } else {
+        currentParagraph += (currentParagraph ? '\n' : '') + line;
+      }
+    }
+    if (currentParagraph.trim()) {
+      paragraphs.push(currentParagraph.trim());
+    }
+
+    // 解析每个段落
+    for (const para of paragraphs) {
+      // 匹配股票标题行：周三：晨光电机 (920011,2026 年 3 月 25 日 申购)
+      const titleMatch = para.match(/(周[一二三四五六日])：(.+?)\s*\((\d+),\s*(.+?)\s*申购\)/);
+      
+      if (titleMatch) {
+        const stock: StockInfo = {
+          weekday: titleMatch[1],
+          name: titleMatch[2].trim(),
+          code: titleMatch[3],
+          date: titleMatch[4].replace(/\s+/g, ' '), // 清理多余空格
+          maxAmount: '',
+          threshold: '',
+          companyIntro: ''
+        };
+        
+        // 提取顶格申购金额
+        const maxAmountMatch = para.match(/顶格申购金额\s*(近?[\d.]+\s*万元?)/);
+        if (maxAmountMatch) {
+          stock.maxAmount = maxAmountMatch[1].replace(/\s+/g, '');
+        }
+        
+        // 提取预测门槛金额
+        const thresholdMatch = para.match(/预测门槛金额\s*(.+?)(?=\n|公司简介|$)/);
+        if (thresholdMatch) {
+          stock.threshold = thresholdMatch[1].trim().replace(/\s+/g, ' ');
+        }
+        
+        // 提取公司简介
+        const introMatch = para.match(/公司简介[：:]\s*(.+?)(?=\n\n|温馨提示|$)/s);
+        if (introMatch) {
+          stock.companyIntro = introMatch[1].trim().replace(/\s+/g, ' ');
+        }
+        
+        stocks.push(stock);
+      }
+      
+      // 匹配不带星期的格式（待申购）
+      const simpleMatch = para.match(/^([^\s(]+)\s*\((\d+),\s*申购\)/);
+      if (simpleMatch && !para.includes('周')) {
         const exists = stocks.some(s => s.code === simpleMatch[2]);
         if (!exists) {
           stocks.push({
@@ -273,53 +303,52 @@ export function initApp(): void {
             code: simpleMatch[2],
             date: '待公布',
             maxAmount: '',
-            threshold: ''
+            threshold: '',
+            companyIntro: ''
           });
         }
       }
     }
 
-    // 提取金额信息
-    const amountLines = lines.filter(line => line.includes('顶格申购金额') || line.includes('门槛金额') || line.includes('预测门槛金额'));
-    let stockIndex = -1;
-    amountLines.forEach(line => {
-      if (line.includes('顶格申购金额')) {
-        stockIndex++;
-        if (stocks[stockIndex]) {
-          // 匹配多种格式：1389万元、近1900万元、1889.55万元
-          const amount = line.match(/顶格申购金额\s*(近?[\d.]+万元?)/);
-          if (amount) stocks[stockIndex].maxAmount = amount[1];
-        }
-      } else if (line.includes('门槛金额') || line.includes('预测门槛金额')) {
-        if (stockIndex >= 0 && stocks[stockIndex]) {
-          // 匹配多种格式：449.3万元左右、588-627万元
-          const amount = line.match(/门槛金额\s*([\d.\-–~\s]+万元?|[\d.]+万元?左右)/);
-          if (amount) stocks[stockIndex].threshold = amount[1].trim();
-        }
-      }
-    });
-
     // 渲染股票列表
     if (stocks.length > 0) {
-      stockList.innerHTML = stocks.map((stock, index) => `
+      stockList.innerHTML = stocks.map((stock) => `
         <div class="bg-blue-50 rounded-xl p-3 sm:p-4">
+          <!-- 标题行 -->
           <div class="flex items-center mb-2">
             <span class="inline-block ${stock.weekday === '待定' ? 'bg-gray-400' : 'bg-blue-500'} text-white text-xs px-2 py-1 rounded-md font-medium">${stock.weekday}</span>
             <span class="ml-2 font-semibold text-gray-800 text-sm sm:text-base">${stock.name}</span>
+            <span class="ml-auto text-xs text-gray-500">${stock.code}</span>
           </div>
-          <p class="text-gray-600 text-xs mb-2">${stock.code} · ${stock.date} 申购</p>
-          <div class="space-y-1.5 text-xs sm:text-sm">
+          
+          <!-- 申购日期 -->
+          <p class="text-gray-600 text-xs mb-2">📅 ${stock.date} 申购</p>
+          
+          <!-- 金额信息 -->
+          <div class="space-y-1 text-xs sm:text-sm mb-2">
             ${stock.maxAmount ? `
-            <p class="text-gray-700">
-              <span class="text-blue-600">💰</span> 顶格 <span class="font-medium text-gray-900">${stock.maxAmount}</span>
+            <p class="text-gray-700 flex items-start">
+              <span class="text-blue-600 mr-1.5">💰</span>
+              <span>顶格 <span class="font-medium text-gray-900">${stock.maxAmount}</span></span>
             </p>
             ` : ''}
             ${stock.threshold ? `
-            <p class="text-gray-700">
-              <span class="text-blue-600">💰</span> 门槛 <span class="font-medium text-gray-900">${stock.threshold}</span>
+            <p class="text-gray-700 flex items-start">
+              <span class="text-blue-600 mr-1.5">🎯</span>
+              <span>门槛 <span class="font-medium text-gray-900">${stock.threshold}</span></span>
             </p>
             ` : ''}
           </div>
+          
+          <!-- 公司简介 -->
+          ${stock.companyIntro ? `
+          <div class="mt-2 pt-2 border-t border-blue-100">
+            <p class="text-xs text-gray-600 leading-relaxed">
+              <span class="text-blue-600 font-medium">📋 公司简介：</span>
+              <span class="text-gray-700">${stock.companyIntro}</span>
+            </p>
+          </div>
+          ` : ''}
         </div>
       `).join('');
     } else {
@@ -332,7 +361,7 @@ export function initApp(): void {
     }
 
     // 提取温馨提示
-    const tipsMatch = markdownContent.match(/温馨提示[：:](.+?)(?=\n\n|$)/s);
+    const tipsMatch = markdownContent.match(/温馨提示[：:](.+?)(?=$)/s);
     if (tipsMatch) {
       tipsContent.innerHTML = `
         <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
