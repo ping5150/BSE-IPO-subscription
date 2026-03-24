@@ -101,10 +101,10 @@ export function initApp(): void {
           </div>
 
           <!-- 公告内容 -->
-          <div id="announcementContent" class="p-4 sm:p-6">
+          <div id="announcementContent" class="p-4 sm:p-6 bg-gradient-to-b from-white to-blue-50/20">
             <div class="flex items-center mb-4 sm:mb-5">
-              <div class="w-1 h-5 sm:h-6 rounded-full bg-blue-500"></div>
-              <h2 class="text-base sm:text-lg font-bold ml-3 text-gray-800">📌本周公告</h2>
+              <div class="w-1 h-5 sm:h-6 rounded-full bg-gradient-to-b from-blue-500 to-blue-600"></div>
+              <h2 class="text-base sm:text-lg font-bold ml-3 text-gray-800">📌 本周公告</h2>
             </div>
             
             <div id="stockList" class="space-y-3 sm:space-y-4 text-sm">
@@ -140,16 +140,27 @@ export function initApp(): void {
             </div>
           </div>
 
-          <!-- 分割线 -->
-          <div class="h-1.5 sm:h-2 bg-gray-50"></div>
+          <!-- 分隔装饰 -->
+          <div class="relative py-4 sm:py-5">
+            <div class="absolute inset-0 bg-gradient-to-b from-white via-gray-50/50 to-white"></div>
+            <div class="relative flex items-center justify-center">
+              <div class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
+              <div class="mx-4 flex items-center space-x-2">
+                <div class="w-1.5 h-1.5 rounded-full bg-amber-400"></div>
+                <div class="w-2 h-2 rounded-full bg-gradient-to-br from-amber-300 to-amber-500"></div>
+                <div class="w-1.5 h-1.5 rounded-full bg-amber-400"></div>
+              </div>
+              <div class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
+            </div>
+          </div>
 
           <!-- 温馨提示 -->
-          <div class="p-4 sm:p-6">
+          <div class="p-4 sm:p-6 bg-gradient-to-b from-gray-50/30 to-white">
             <div class="flex items-center mb-2 sm:mb-3">
-              <div class="w-1 h-5 sm:h-6 rounded-full bg-amber-400"></div>
-              <h2 class="text-base sm:text-lg font-bold ml-3 text-gray-800">温馨提示</h2>
+              <div class="w-1 h-5 sm:h-6 rounded-full bg-gradient-to-b from-amber-400 to-amber-500"></div>
+              <h2 class="text-base sm:text-lg font-bold ml-3 text-gray-800">💡 温馨提示</h2>
             </div>
-            <div id="tipsContent" class="bg-amber-50 rounded-xl p-3 sm:p-4">
+            <div id="tipsContent" class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 sm:p-4 border border-amber-100/50">
               <p class="text-xs sm:text-sm text-gray-700 leading-relaxed">
                 近期 2 次打新，请提前备好资金
               </p>
