@@ -141,14 +141,13 @@ export function initApp(): void {
           </div>
 
           <!-- 分隔装饰 -->
-          <div class="relative py-4 sm:py-5">
-            <div class="absolute inset-0 bg-gradient-to-b from-white via-gray-50/50 to-white"></div>
+          <div class="relative py-2 sm:py-2.5">
             <div class="relative flex items-center justify-center">
               <div class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
-              <div class="mx-4 flex items-center space-x-2">
-                <div class="w-1.5 h-1.5 rounded-full bg-amber-400"></div>
-                <div class="w-2 h-2 rounded-full bg-gradient-to-br from-amber-300 to-amber-500"></div>
-                <div class="w-1.5 h-1.5 rounded-full bg-amber-400"></div>
+              <div class="mx-3 flex items-center space-x-1.5">
+                <div class="w-1 h-1 rounded-full bg-amber-400"></div>
+                <div class="w-1.5 h-1.5 rounded-full bg-gradient-to-br from-amber-300 to-amber-500"></div>
+                <div class="w-1 h-1 rounded-full bg-amber-400"></div>
               </div>
               <div class="flex-1 h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent"></div>
             </div>
