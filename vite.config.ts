@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { resolve } from 'path';
 
 export default defineConfig({
+  publicDir: 'public',
   define: {
     'import.meta.env.VITE_COZE_PROJECT_ENV': JSON.stringify(process.env.COZE_PROJECT_ENV || 'DEV'),
   },
