@@ -484,16 +484,41 @@ export function initApp(): void {
 
   // 页面加载时自动获取最新公告
   async function loadLatestAnnouncement() {
+    // 开发环境样例数据（用于测试新格式）
+    const devSampleContent = `【北交所打新 商机预告 / 公告】
+
+周三：晨光电机 (920011,2026 年 3 月 25 日 申购)
+顶格申购金额 1441.5 万元
+预测门槛金额 480 万元左右至 485 万元左右
+公司简介：发行价格 15.50 元 / 股。发行数量 2066.6667 万股。市盈率 14.96 倍。主营业务是微特电机的研发、生产和销售，主要产品有交流串激电机、直流无刷电机、直流有刷电机，是国家专精特新 "小巨人" 与浙江 "隐形冠军" 企业，超六成收入来自清洁电器领域，客户涵盖新宝股份、德尔玛等头部品牌
+
+周一：隆源股份 (920055,2026-03-23 申购)
+顶格申购金额 1889.55 万元
+预测门槛金额 569万元
+公司简介：发行价格 15.50 元 / 股。发行数量 2066.6667 万股。市盈率 14.96 倍。主营业务是微特电机的研发、生产和销售，主要产品有交流串激电机、直流无刷电机、直流有刷电机，是国家专精特新 "小巨人" 与浙江 "隐形冠军" 企业，超六成收入来自清洁电器领域，客户涵盖新宝股份、德尔玛等头部品牌
+
+温馨提示：近期 1 次打新，请提前备好资金`;
+
+    // 判断是否为开发环境
+    const isDev = import.meta.env.VITE_COZE_PROJECT_ENV !== 'PROD';
+    
     try {
       const response = await fetch('/api/announcements/latest');
       const result = await response.json();
       
       if (result.success && result.data && result.data.markdown_content) {
         renderAnnouncement(result.data.markdown_content);
+      } else if (isDev) {
+        // 开发环境使用样例数据
+        renderAnnouncement(devSampleContent);
       }
     } catch (error) {
-      // 加载失败时使用默认内容，不显示错误
-      console.log('暂无历史公告，使用默认内容');
+      // 加载失败时，开发环境使用样例数据
+      if (isDev) {
+        renderAnnouncement(devSampleContent);
+      } else {
+        console.log('暂无历史公告');
+      }
     }
   }
 
