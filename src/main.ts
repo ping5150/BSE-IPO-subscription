@@ -60,8 +60,8 @@ export function initApp(): void {
               <img 
                 src="/logo.png" 
                 alt="北交所打新" 
-                class="w-20 h-20 sm:w-28 sm:h-28 object-contain"
-                style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
+                class="object-contain"
+                style="width: 123px; height: 123px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
               />
             </div>
           </div>
