@@ -22,7 +22,7 @@ export function initApp(): void {
 
   // 前台页面（默认显示）
   app.innerHTML = `
-    <div class="min-h-screen flex flex-col relative overflow-hidden" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
+    <div class="relative overflow-hidden" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%); min-height: 100vh;">
       
       ${showManageBtn ? `
       <!-- 管理后台入口按钮 -->
@@ -51,25 +51,17 @@ export function initApp(): void {
       <header class="relative z-10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-4 sm:pt-10 sm:pb-6">
           <div class="flex items-end justify-between">
-            <h1 class="text-white text-xl sm:text-2xl font-bold whitespace-nowrap animate-fadeInUp self-center">
+            <h1 class="text-white text-xl sm:text-2xl font-bold whitespace-nowrap self-center">
               北交所打新公告
             </h1>
             
             <!-- 右上角图片（底部与标题区底部重叠） -->
-            <div class="relative animate-fadeInUp flex-shrink-0" style="animation-delay: 0.15s; z-index: 15; margin-bottom: -30px;">
-              <!-- 移动端图片 -->
+            <div class="relative flex-shrink-0" style="z-index: 15; margin-bottom: -30px;">
               <img 
                 src="/logo.png" 
                 alt="北交所打新" 
-                class="object-contain sm:hidden"
+                class="object-contain"
                 style="width: 80px; height: 80px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
-              />
-              <!-- 桌面端图片 -->
-              <img 
-                src="/logo.png" 
-                alt="北交所打新" 
-                class="object-contain hidden sm:block"
-                style="width: 134px; height: 134px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
               />
             </div>
           </div>
@@ -77,10 +69,10 @@ export function initApp(): void {
       </header>
 
       <!-- 中部核心内容区 -->
-      <main class="flex-1 z-10">
+      <main class="relative z-10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-4 sm:pb-6">
           <div class="max-w-4xl mx-auto">
-            <div class="bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-lg animate-slideDown">
+            <div class="bg-white rounded-xl sm:rounded-2xl overflow-hidden shadow-lg">
           
           <!-- 日期选择和更新按钮 -->
           <div class="p-3 sm:p-5 border-b border-gray-100 bg-gray-50">
