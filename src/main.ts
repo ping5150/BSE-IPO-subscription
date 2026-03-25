@@ -56,12 +56,12 @@ export function initApp(): void {
             </h1>
             
             <!-- 右上角图片（底部与标题区底部重叠） -->
-            <div class="relative animate-fadeInUp flex-shrink-0 flex items-end hidden sm:flex" style="animation-delay: 0.15s; margin-bottom: -40px; z-index: 15;">
+            <div class="relative animate-fadeInUp flex-shrink-0 flex items-end" style="animation-delay: 0.15s; margin-bottom: -40px; z-index: 15;">
               <img 
                 src="/logo.png" 
                 alt="北交所打新" 
-                class="object-contain"
-                style="width: 134px; height: 134px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
+                class="object-contain w-16 h-16 sm:w-[134px] sm:h-[134px]"
+                style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
               />
             </div>
           </div>
