@@ -98,6 +98,8 @@ export function initApp(): void {
             </div>
             <!-- 状态提示 -->
             <div id="statusMessage" class="hidden mt-3 p-2 rounded-lg text-xs"></div>
+            <!-- 调试信息 -->
+            <div id="debugInfo" class="mt-2 p-2 bg-gray-100 rounded text-xs hidden sm:block"></div>
           </div>
 
           <!-- 公告内容 -->
@@ -293,6 +295,7 @@ export function initApp(): void {
       // 匹配公司简介开始
       const introMatch = line.match(/公司简介[：:]\s*(.*)/);
       if (introMatch) {
+        console.log('匹配到公司简介:', introMatch[0], '内容:', introMatch[1]);
         inCompanyIntro = true;
         if (introMatch[1]) {
           companyIntroLines.push(introMatch[1].trim());
@@ -303,8 +306,10 @@ export function initApp(): void {
       // 收集公司简介内容（遇到温馨提示或空行则结束）
       if (inCompanyIntro) {
         if (line.startsWith('温馨提示') || line === '') {
+          console.log('结束收集公司简介，原因:', line === '' ? '空行' : '温馨提示');
           inCompanyIntro = false;
         } else {
+          console.log('收集公司简介内容:', line.substring(0, 30) + '...');
           companyIntroLines.push(line);
         }
         continue;
@@ -315,6 +320,15 @@ export function initApp(): void {
     if (currentStock) {
       currentStock.companyIntro = companyIntroLines.join(' ').trim();
       stocks.push(currentStock);
+    }
+
+    // 调试：打印解析结果
+    console.log('解析结果:', stocks);
+    
+    // 调试：在页面上显示解析结果
+    const debugEl = document.getElementById('debugInfo') as HTMLDivElement;
+    if (debugEl) {
+      debugEl.innerHTML = `<pre class="text-xs text-gray-500">${JSON.stringify(stocks, null, 2)}</pre>`;
     }
 
     // 渲染股票列表
@@ -484,6 +498,29 @@ export function initApp(): void {
 
   // 页面加载时自动获取最新公告
   async function loadLatestAnnouncement() {
+    // 开发环境测试数据
+    const testMarkdown = `【北交所打新 商机预告 / 公告】
+
+周三：晨光电机 (920011,2026 年 3 月 25 日 申购)
+顶格申购金额 1441.5 万元
+预测门槛金额 480 万元左右至 485 万元左右
+公司简介：发行价格 15.50 元 / 股。发行数量 2066.6667 万股。市盈率 14.96 倍。主营业务是微特电机的研发、生产和销售，主要产品有交流串激电机、直流无刷电机、直流有刷电机，是国家专精特新 "小巨人" 与浙江 "隐形冠军" 企业，超六成收入来自清洁电器领域，客户涵盖新宝股份、德尔玛等头部品牌
+
+周一：隆源股份 (920055,2026-03-23 申购)
+顶格申购金额 
+预测门槛金额 569万元
+公司简介：发行价格 15.50 元 / 股。发行数量 2066.6667 万股。市盈率 14.96 倍。主营业务是微特电机的研发、生产和销售，主要产品有交流串激电机、直流无刷电机、直流有刷电机，是国家专精特新 "小巨人" 与浙江 "隐形冠军" 企业，超六成收入来自清洁电器领域，客户涵盖新宝股份、德尔玛等头部品牌
+
+温馨提示：近期 1 次打新，请提前备好资金`;
+
+    // 开发环境直接使用测试数据预览
+    const isDev = import.meta.env.VITE_COZE_PROJECT_ENV !== 'PROD';
+    if (isDev) {
+      console.log('开发环境，使用测试数据预览');
+      renderAnnouncement(testMarkdown);
+      return;
+    }
+    
     try {
       const response = await fetch('/api/announcements/latest');
       const result = await response.json();
@@ -491,38 +528,10 @@ export function initApp(): void {
       if (result.success && result.data && result.data.markdown_content) {
         renderAnnouncement(result.data.markdown_content);
       } else {
-        // 使用测试数据样例预览样式
-        const testMarkdown = `【北交所打新 商机预告 / 公告】
-
-周三：晨光电机 (920011,2026 年 3 月 25 日 申购)
-顶格申购金额 1441.5 万元
-预测门槛金额 480 万元左右至 485 万元左右
-公司简介：发行价格 15.50 元 / 股。发行数量 2066.6667 万股。市盈率 14.96 倍。主营业务是微特电机的研发、生产和销售，主要产品有交流串激电机、直流无刷电机、直流有刷电机，是国家专精特新 "小巨人" 与浙江 "隐形冠军" 企业，超六成收入来自清洁电器领域，客户涵盖新宝股份、德尔玛等头部品牌
-
-周一：隆源股份 (920055,2026-03-23 申购)
-顶格申购金额 
-预测门槛金额 569万元
-公司简介：发行价格 15.50 元 / 股。发行数量 2066.6667 万股。市盈率 14.96 倍。主营业务是微特电机的研发、生产和销售，主要产品有交流串激电机、直流无刷电机、直流有刷电机，是国家专精特新 "小巨人" 与浙江 "隐形冠军" 企业，超六成收入来自清洁电器领域，客户涵盖新宝股份、德尔玛等头部品牌
-
-温馨提示：近期 1 次打新，请提前备好资金`;
         renderAnnouncement(testMarkdown);
       }
     } catch (error) {
-      // 加载失败时使用测试数据样例
       console.log('暂无历史公告，使用测试数据样例');
-      const testMarkdown = `【北交所打新 商机预告 / 公告】
-
-周三：晨光电机 (920011,2026 年 3 月 25 日 申购)
-顶格申购金额 1441.5 万元
-预测门槛金额 480 万元左右至 485 万元左右
-公司简介：发行价格 15.50 元 / 股。发行数量 2066.6667 万股。市盈率 14.96 倍。主营业务是微特电机的研发、生产和销售，主要产品有交流串激电机、直流无刷电机、直流有刷电机，是国家专精特新 "小巨人" 与浙江 "隐形冠军" 企业，超六成收入来自清洁电器领域，客户涵盖新宝股份、德尔玛等头部品牌
-
-周一：隆源股份 (920055,2026-03-23 申购)
-顶格申购金额 
-预测门槛金额 569万元
-公司简介：发行价格 15.50 元 / 股。发行数量 2066.6667 万股。市盈率 14.96 倍。主营业务是微特电机的研发、生产和销售，主要产品有交流串激电机、直流无刷电机、直流有刷电机，是国家专精特新 "小巨人" 与浙江 "隐形冠军" 企业，超六成收入来自清洁电器领域，客户涵盖新宝股份、德尔玛等头部品牌
-
-温馨提示：近期 1 次打新，请提前备好资金`;
       renderAnnouncement(testMarkdown);
     }
   }
