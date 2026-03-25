@@ -227,88 +227,106 @@ export function initApp(): void {
     // 保存最新内容用于复制
     latestMarkdownContent = markdownContent;
     
-    // 解析markdown内容
-    const lines = markdownContent.split('\n');
-    let stocks: Array<{
+    // 股票数据结构
+    interface StockInfo {
       weekday: string;
       name: string;
       code: string;
       date: string;
       maxAmount: string;
       threshold: string;
-    }> = [];
-    
-    // 支持两种格式的正则表达式：
-    // 1. 周一：隆源股份 (920055,2026-03-23 申购) - 有星期和日期
-    // 2. 族兴新材 (920078, 申购) - 无星期，无具体日期
-    const stockRegex1 = /(周[一二三四五六日])：(.+?)\s*\((\d+),\s*(.+?)\s*申购\)/g;
-    const stockRegex2 = /^(?!周[一二三四五六日])：(.+?)\s*\((\d+),\s*申购\)/gm;
-    
-    let match;
-    
-    // 匹配带星期的格式
-    while ((match = stockRegex1.exec(markdownContent)) !== null) {
-      stocks.push({
-        weekday: match[1],
-        name: match[2].trim(),
-        code: match[3],
-        date: match[4],
-        maxAmount: '',
-        threshold: ''
-      });
+      companyIntro: string;
     }
     
-    // 匹配不带星期的格式（待申购）
-    const lines2 = markdownContent.split('\n');
-    for (const line of lines2) {
-      // 匹配格式：族兴新材 (920078, 申购)
-      const simpleMatch = line.match(/^([^\s(]+)\s*\((\d+),\s*申购\)/);
-      if (simpleMatch && !line.includes('周')) {
-        // 检查是否已经添加过（避免重复）
-        const exists = stocks.some(s => s.code === simpleMatch[2]);
-        if (!exists) {
-          stocks.push({
-            weekday: '待定',
-            name: simpleMatch[1].trim(),
-            code: simpleMatch[2],
-            date: '待公布',
-            maxAmount: '',
-            threshold: ''
-          });
+    const stocks: StockInfo[] = [];
+    
+    // 按股票分段解析（以"周X："开头的行作为分隔）
+    const lines = markdownContent.split('\n');
+    let currentStock: StockInfo | null = null;
+    let inCompanyIntro = false;
+    let companyIntroLines: string[] = [];
+    
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      
+      // 匹配股票标题行：周三：晨光电机 (920011,2026 年 3 月 25 日 申购)
+      const stockMatch = line.match(/(周[一二三四五六日])：(.+?)\s*\((\d+),\s*(.+?)\s*申购\)/);
+      if (stockMatch) {
+        // 保存上一个股票的信息
+        if (currentStock) {
+          currentStock.companyIntro = companyIntroLines.join(' ').trim();
+          stocks.push(currentStock);
         }
+        
+        // 开始新股票
+        currentStock = {
+          weekday: stockMatch[1],
+          name: stockMatch[2].trim(),
+          code: stockMatch[3],
+          date: stockMatch[4].replace(/\s+/g, ''), // 去除日期中的空格
+          maxAmount: '',
+          threshold: '',
+          companyIntro: ''
+        };
+        inCompanyIntro = false;
+        companyIntroLines = [];
+        continue;
+      }
+      
+      // 如果还没有匹配到股票，跳过
+      if (!currentStock) continue;
+      
+      // 匹配顶格申购金额
+      const maxMatch = line.match(/顶格申购金额\s*(.+)/);
+      if (maxMatch) {
+        currentStock.maxAmount = maxMatch[1].trim();
+        continue;
+      }
+      
+      // 匹配门槛金额
+      const thresholdMatch = line.match(/预测门槛金额\s*(.+)/);
+      if (thresholdMatch) {
+        currentStock.threshold = thresholdMatch[1].trim();
+        continue;
+      }
+      
+      // 匹配公司简介开始
+      const introMatch = line.match(/公司简介[：:]\s*(.*)/);
+      if (introMatch) {
+        inCompanyIntro = true;
+        if (introMatch[1]) {
+          companyIntroLines.push(introMatch[1].trim());
+        }
+        continue;
+      }
+      
+      // 收集公司简介内容（遇到温馨提示或空行则结束）
+      if (inCompanyIntro) {
+        if (line.startsWith('温馨提示') || line === '') {
+          inCompanyIntro = false;
+        } else {
+          companyIntroLines.push(line);
+        }
+        continue;
       }
     }
-
-    // 提取金额信息
-    const amountLines = lines.filter(line => line.includes('顶格申购金额') || line.includes('门槛金额') || line.includes('预测门槛金额'));
-    let stockIndex = -1;
-    amountLines.forEach(line => {
-      if (line.includes('顶格申购金额')) {
-        stockIndex++;
-        if (stocks[stockIndex]) {
-          // 匹配多种格式：1389万元、近1900万元、1889.55万元
-          const amount = line.match(/顶格申购金额\s*(近?[\d.]+万元?)/);
-          if (amount) stocks[stockIndex].maxAmount = amount[1];
-        }
-      } else if (line.includes('门槛金额') || line.includes('预测门槛金额')) {
-        if (stockIndex >= 0 && stocks[stockIndex]) {
-          // 匹配多种格式：449.3万元左右、588-627万元
-          const amount = line.match(/门槛金额\s*([\d.\-–~\s]+万元?|[\d.]+万元?左右)/);
-          if (amount) stocks[stockIndex].threshold = amount[1].trim();
-        }
-      }
-    });
+    
+    // 保存最后一个股票
+    if (currentStock) {
+      currentStock.companyIntro = companyIntroLines.join(' ').trim();
+      stocks.push(currentStock);
+    }
 
     // 渲染股票列表
     if (stocks.length > 0) {
       stockList.innerHTML = stocks.map((stock, index) => `
-        <div class="bg-blue-50 rounded-xl p-3 sm:p-4">
+        <div class="bg-blue-50 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4 last:mb-0">
           <div class="flex items-center mb-2">
-            <span class="inline-block ${stock.weekday === '待定' ? 'bg-gray-400' : 'bg-blue-500'} text-white text-xs px-2 py-1 rounded-md font-medium">${stock.weekday}</span>
+            <span class="inline-block bg-blue-500 text-white text-xs px-2 py-1 rounded-md font-medium">${stock.weekday}</span>
             <span class="ml-2 font-semibold text-gray-800 text-sm sm:text-base">${stock.name}</span>
           </div>
           <p class="text-gray-600 text-xs mb-2">${stock.code} · ${stock.date} 申购</p>
-          <div class="space-y-1.5 text-xs sm:text-sm">
+          <div class="space-y-1.5 text-xs sm:text-sm mb-3">
             ${stock.maxAmount ? `
             <p class="text-gray-700">
               <span class="text-blue-600">💰</span> 顶格 <span class="font-medium text-gray-900">${stock.maxAmount}</span>
@@ -316,12 +334,38 @@ export function initApp(): void {
             ` : ''}
             ${stock.threshold ? `
             <p class="text-gray-700">
-              <span class="text-blue-600">💰</span> 门槛 <span class="font-medium text-gray-900">${stock.threshold}</span>
+              <span class="text-blue-600">🎯</span> 门槛 <span class="font-medium text-gray-900">${stock.threshold}</span>
             </p>
             ` : ''}
           </div>
+          ${stock.companyIntro ? `
+          <div class="border-t border-blue-100 pt-2.5 mt-2.5">
+            <div class="flex items-center justify-between cursor-pointer select-none" onclick="toggleCompanyIntro(${index})">
+              <span class="text-xs font-medium text-gray-600">📋 公司简介</span>
+              <span id="introToggle${index}" class="text-xs text-blue-500 hover:text-blue-600">展开 ▼</span>
+            </div>
+            <div id="companyIntro${index}" class="hidden mt-2 bg-white/60 rounded-lg p-2.5 text-xs text-gray-600 leading-relaxed">
+              ${stock.companyIntro}
+            </div>
+          </div>
+          ` : ''}
         </div>
       `).join('');
+      
+      // 添加展开/收起函数到全局
+      (window as unknown as { toggleCompanyIntro: (index: number) => void }).toggleCompanyIntro = (index: number) => {
+        const introEl = document.getElementById(`companyIntro${index}`);
+        const toggleEl = document.getElementById(`introToggle${index}`);
+        if (introEl && toggleEl) {
+          if (introEl.classList.contains('hidden')) {
+            introEl.classList.remove('hidden');
+            toggleEl.textContent = '收起 ▲';
+          } else {
+            introEl.classList.add('hidden');
+            toggleEl.textContent = '展开 ▼';
+          }
+        }
+      };
     } else {
       // 如果解析失败，显示原始内容
       stockList.innerHTML = `
