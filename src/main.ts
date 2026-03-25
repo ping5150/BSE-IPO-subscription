@@ -58,7 +58,7 @@ export function initApp(): void {
             <!-- 右上角图片（底部与标题区底部重叠） -->
             <div class="relative animate-fadeInUp flex-shrink-0 flex items-end hidden sm:flex" style="animation-delay: 0.15s; margin-bottom: -40px; z-index: 15;">
               <img 
-                src="https://code.coze.cn/api/sandbox/coze_coding/file/proxy?expire_time=-1&file_path=assets%2F%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20260320125846_16_466.png&nonce=124393b9-168f-4d64-b517-2f943490e4cf&project_id=7619178717092560932&sign=a94c4b7db17ac142ac2963eba1aa70ed4ded2268510c4a1c688529119533d5d8" 
+                src="/logo.png" 
                 alt="北交所打新" 
                 class="w-20 h-20 sm:w-28 sm:h-28 object-contain"
                 style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
@@ -98,8 +98,6 @@ export function initApp(): void {
             </div>
             <!-- 状态提示 -->
             <div id="statusMessage" class="hidden mt-3 p-2 rounded-lg text-xs"></div>
-            <!-- 调试信息 -->
-            <div id="debugInfo" class="mt-2 p-2 bg-gray-100 rounded text-xs hidden sm:block"></div>
           </div>
 
           <!-- 公告内容 -->
@@ -295,7 +293,6 @@ export function initApp(): void {
       // 匹配公司简介开始
       const introMatch = line.match(/公司简介[：:]\s*(.*)/);
       if (introMatch) {
-        console.log('匹配到公司简介:', introMatch[0], '内容:', introMatch[1]);
         inCompanyIntro = true;
         if (introMatch[1]) {
           companyIntroLines.push(introMatch[1].trim());
@@ -306,10 +303,8 @@ export function initApp(): void {
       // 收集公司简介内容（遇到温馨提示或空行则结束）
       if (inCompanyIntro) {
         if (line.startsWith('温馨提示') || line === '') {
-          console.log('结束收集公司简介，原因:', line === '' ? '空行' : '温馨提示');
           inCompanyIntro = false;
         } else {
-          console.log('收集公司简介内容:', line.substring(0, 30) + '...');
           companyIntroLines.push(line);
         }
         continue;
@@ -320,15 +315,6 @@ export function initApp(): void {
     if (currentStock) {
       currentStock.companyIntro = companyIntroLines.join(' ').trim();
       stocks.push(currentStock);
-    }
-
-    // 调试：打印解析结果
-    console.log('解析结果:', stocks);
-    
-    // 调试：在页面上显示解析结果
-    const debugEl = document.getElementById('debugInfo') as HTMLDivElement;
-    if (debugEl) {
-      debugEl.innerHTML = `<pre class="text-xs text-gray-500">${JSON.stringify(stocks, null, 2)}</pre>`;
     }
 
     // 渲染股票列表
@@ -518,14 +504,11 @@ export function initApp(): void {
       const result = await response.json();
       
       if (result.success && result.data && result.data.markdown_content) {
-        console.log('从数据库加载最新公告');
         renderAnnouncement(result.data.markdown_content);
       } else {
-        console.log('数据库无数据，使用测试数据');
         renderAnnouncement(testMarkdown);
       }
     } catch (error) {
-      console.log('加载失败，使用测试数据');
       renderAnnouncement(testMarkdown);
     }
   }
