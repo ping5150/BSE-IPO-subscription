@@ -50,18 +50,26 @@ export function initApp(): void {
       <!-- 顶部标题区 -->
       <header class="relative z-10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-4 sm:pt-10 sm:pb-6">
-          <div class="flex items-start sm:items-center justify-between">
+          <div class="flex items-center justify-between">
             <h1 class="text-white text-xl sm:text-2xl font-bold whitespace-nowrap animate-fadeInUp">
               北交所打新公告
             </h1>
             
-            <!-- 右上角图片（底部与标题区底部重叠） -->
-            <div class="relative animate-fadeInUp flex-shrink-0 flex items-end" style="animation-delay: 0.15s; margin-bottom: -40px; z-index: 15;">
+            <!-- 右上角图片（移动端居中对齐，桌面端底部重叠） -->
+            <div class="relative animate-fadeInUp flex-shrink-0 flex items-center" style="animation-delay: 0.15s; z-index: 15;">
+              <!-- 移动端图片：80px，居中对齐 -->
               <img 
                 src="/logo.png" 
                 alt="北交所打新" 
-                class="object-contain w-16 h-16 sm:w-[134px] sm:h-[134px]"
+                class="object-contain w-20 h-20 sm:hidden"
                 style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
+              />
+              <!-- 桌面端图片：134px，底部重叠 -->
+              <img 
+                src="/logo.png" 
+                alt="北交所打新" 
+                class="object-contain hidden sm:block"
+                style="width: 134px; height: 134px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15)); margin-bottom: -40px;"
               />
             </div>
           </div>
