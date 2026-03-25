@@ -92,7 +92,7 @@ export function initApp(): void {
           <div id="announcementContent" class="p-4">
             <div class="flex items-center mb-3">
               <div class="w-1 h-5 rounded-full bg-gradient-to-b from-blue-500 to-blue-600"></div>
-              <h2 class="text-base font-bold ml-2 text-gray-800">📌 本周公告</h2>
+              <h2 class="text-sm font-bold ml-2 text-gray-800">📌 本周公告</h2>
             </div>
             
             <div id="stockList" class="space-y-3">
@@ -100,10 +100,10 @@ export function initApp(): void {
               <div class="bg-blue-50 rounded-xl p-3">
                 <div class="flex items-center mb-2">
                   <span class="inline-block bg-blue-500 text-white text-xs px-2 py-0.5 rounded font-medium">周一</span>
-                  <span class="ml-2 font-semibold text-gray-800 text-sm">悦龙科技</span>
+                  <span class="ml-2 font-semibold text-gray-800 text-xs">悦龙科技</span>
                 </div>
                 <p class="text-gray-500 text-xs mb-2">920188 · 2026年3月16日 申购</p>
-                <div class="space-y-1 text-sm">
+                <div class="space-y-1 text-xs">
                   <p class="text-gray-700">
                     <span>💰</span> 预测门槛 <span class="font-medium text-gray-900">1347.8 万元</span>
                   </p>
@@ -113,10 +113,10 @@ export function initApp(): void {
               <div class="bg-blue-50 rounded-xl p-3">
                 <div class="flex items-center mb-2">
                   <span class="inline-block bg-blue-500 text-white text-xs px-2 py-0.5 rounded font-medium">周一</span>
-                  <span class="ml-2 font-semibold text-gray-800 text-sm">隆源股份</span>
+                  <span class="ml-2 font-semibold text-gray-800 text-xs">隆源股份</span>
                 </div>
                 <p class="text-gray-500 text-xs mb-2">920055 · 2026年3月23日 申购</p>
-                <div class="space-y-1 text-sm">
+                <div class="space-y-1 text-xs">
                   <p class="text-gray-700">
                     <span>💰</span> 顶格 <span class="font-medium text-gray-900">1889.55 万元</span>
                   </p>
@@ -145,10 +145,10 @@ export function initApp(): void {
           <div class="p-4">
             <div class="flex items-center mb-2">
               <div class="w-1 h-5 rounded-full bg-gradient-to-b from-amber-400 to-amber-500"></div>
-              <h2 class="text-base font-bold ml-2 text-gray-800">💡 温馨提示</h2>
+              <h2 class="text-sm font-bold ml-2 text-gray-800">💡 温馨提示</h2>
             </div>
             <div id="tipsContent" class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 border border-amber-100/50">
-              <p class="text-sm text-gray-700 leading-relaxed">
+              <p class="text-xs text-gray-700 leading-relaxed">
                 近期 2 次打新，请提前备好资金
               </p>
             </div>
@@ -308,10 +308,10 @@ export function initApp(): void {
         <div class="bg-blue-50 rounded-xl p-3 mb-3 last:mb-0">
           <div class="flex items-center mb-2">
             <span class="inline-block bg-blue-500 text-white text-xs px-2 py-0.5 rounded font-medium">${stock.weekday}</span>
-            <span class="ml-2 font-semibold text-gray-800 text-sm">${stock.name}</span>
+            <span class="ml-2 font-semibold text-gray-800 text-xs">${stock.name}</span>
           </div>
           <p class="text-gray-500 text-xs mb-2">${stock.code} · ${stock.date} 申购</p>
-          <div class="space-y-1 text-sm mb-2">
+          <div class="space-y-1 text-xs mb-2">
             ${stock.maxAmount ? `
             <p class="text-gray-700">
               <span>💰</span> 顶格 <span class="font-medium text-gray-900">${stock.maxAmount}</span>
@@ -364,7 +364,7 @@ export function initApp(): void {
     const tipsMatch = markdownContent.match(/温馨提示[：:](.+?)(?=\n\n|$)/s);
     if (tipsMatch) {
       tipsContent.innerHTML = `
-        <p class="text-sm text-gray-700 leading-relaxed">
+        <p class="text-xs text-gray-700 leading-relaxed">
           ${tipsMatch[1].trim().replace(/\[.+?\]/g, '')}
         </p>
       `;
