@@ -22,7 +22,7 @@ export function initApp(): void {
 
   // 前台页面（默认显示）
   app.innerHTML = `
-    <div class="relative overflow-hidden" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
+    <div class="relative overflow-hidden flex flex-col" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%); min-height: 100vh;">
       
       ${showManageBtn ? `
       <!-- 管理后台入口按钮 -->
@@ -101,7 +101,7 @@ export function initApp(): void {
               <div class="bg-blue-50 rounded-xl p-3">
                 <div class="flex items-center mb-2">
                   <span class="inline-block bg-blue-500 text-white text-xs px-2 py-0.5 rounded font-medium">周一</span>
-                  <span class="ml-2 font-semibold text-gray-800 text-xs">悦龙科技</span>
+                  <span class="ml-2 font-semibold text-gray-800 text-sm">悦龙科技</span>
                 </div>
                 <p class="text-gray-500 text-xs mb-2">920188 · 2026年3月16日 申购</p>
                 <div class="space-y-1 text-xs">
@@ -114,7 +114,7 @@ export function initApp(): void {
               <div class="bg-blue-50 rounded-xl p-3">
                 <div class="flex items-center mb-2">
                   <span class="inline-block bg-blue-500 text-white text-xs px-2 py-0.5 rounded font-medium">周一</span>
-                  <span class="ml-2 font-semibold text-gray-800 text-xs">隆源股份</span>
+                  <span class="ml-2 font-semibold text-gray-800 text-sm">隆源股份</span>
                 </div>
                 <p class="text-gray-500 text-xs mb-2">920055 · 2026年3月23日 申购</p>
                 <div class="space-y-1 text-xs">
@@ -309,7 +309,7 @@ export function initApp(): void {
         <div class="bg-blue-50 rounded-xl p-3 mb-3 last:mb-0">
           <div class="flex items-center mb-2">
             <span class="inline-block bg-blue-500 text-white text-xs px-2 py-0.5 rounded font-medium">${stock.weekday}</span>
-            <span class="ml-2 font-semibold text-gray-800 text-xs">${stock.name}</span>
+            <span class="ml-2 font-semibold text-gray-800 text-sm">${stock.name}</span>
           </div>
           <p class="text-gray-500 text-xs mb-2">${stock.code} · ${stock.date} 申购</p>
           <div class="space-y-1 text-xs mb-2">
