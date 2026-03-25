@@ -43,20 +43,20 @@ export function initApp(): void {
       <!-- 顶部标题区 -->
       <header class="relative z-10 px-4 pt-6 pb-3">
         <div class="flex items-end justify-between">
-          <h1 class="text-white text-lg font-bold self-center">
+          <h1 class="text-white font-bold self-center" style="font-size: 1.25rem; letter-spacing: 0.25em;">
             北交所打新公告
           </h1>
-          
-          <!-- 右上角图片（底部与标题区底部重叠） -->
-          <div class="relative flex-shrink-0" style="margin-bottom: -20px; z-index: 10;">
-            <img 
-              src="/logo.png" 
-              alt="北交所打新" 
-              class="object-contain"
-              style="width: 80px; height: 80px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
-            />
+            
+            <!-- 右上角图片（底部与标题区底部重叠） -->
+            <div class="relative flex-shrink-0" style="margin-bottom: -20px; z-index: 10;">
+              <img 
+                src="/logo.png" 
+                alt="北交所打新" 
+                class="object-contain"
+                style="width: 80px; height: 80px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
+              />
+            </div>
           </div>
-        </div>
       </header>
 
       <!-- 中部核心内容区 -->
@@ -170,7 +170,7 @@ export function initApp(): void {
       </main>
 
       <!-- 底部 -->
-      <footer class="relative z-10 px-4 pb-4 text-center">
+      <footer class="relative z-10 px-4 pb-1 text-center">
         <p class="text-blue-200 text-xs">
           军师子牙
         </p>
