@@ -22,8 +22,7 @@ export function initApp(): void {
 
   // 前台页面（默认显示）
   app.innerHTML = `
-    <div class="relative overflow-hidden" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%); min-height: 100vh;">
-      
+    <div class="relative overflow-hidden" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
       ${showManageBtn ? `
       <!-- 管理后台入口按钮 -->
       <div class="absolute top-3 right-3 z-20">
