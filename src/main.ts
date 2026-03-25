@@ -22,7 +22,7 @@ export function initApp(): void {
 
   // 前台页面（默认显示）
   app.innerHTML = `
-    <div class="relative" style="background: linear-gradient(180deg, #1E3A8A 0%, #3B82F6 50%, #60A5FA 100%);">
+    <div class="relative overflow-x-hidden" style="background: linear-gradient(180deg, #1E3A8A 0%, #3B82F6 50%, #60A5FA 100%);">
       ${showManageBtn ? `
       <!-- 管理后台入口按钮 -->
       <div class="absolute top-2 right-2 z-20">
@@ -296,7 +296,7 @@ export function initApp(): void {
     // 渲染股票列表
     if (stocks.length > 0) {
       stockList.innerHTML = stocks.map((stock, index) => `
-        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-3 border border-blue-100/50">
+        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-3 border border-blue-100/50 overflow-hidden">
           <div class="flex items-center mb-1.5">
             <span class="inline-flex items-center justify-center bg-blue-500 text-white text-xs px-1.5 py-0.5 rounded font-medium min-w-[32px]">${stock.weekday}</span>
             <span class="ml-2 font-medium text-gray-800 text-sm">${stock.name}</span>
@@ -320,7 +320,7 @@ export function initApp(): void {
               <span class="text-xs font-medium text-gray-600">📋 公司简介</span>
               <span id="introToggle${index}" class="text-xs text-blue-500">展开 ▼</span>
             </div>
-            <div id="companyIntro${index}" class="hidden mt-2 bg-white/80 rounded-lg p-2.5 text-xs text-gray-600 leading-relaxed">
+            <div id="companyIntro${index}" class="hidden mt-2 bg-white/80 rounded-lg p-2.5 text-xs text-gray-600 leading-relaxed break-words overflow-hidden">
               ${stock.companyIntro}
             </div>
           </div>
