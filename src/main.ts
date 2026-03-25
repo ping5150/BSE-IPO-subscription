@@ -498,7 +498,7 @@ export function initApp(): void {
 
   // 页面加载时自动获取最新公告
   async function loadLatestAnnouncement() {
-    // 开发环境测试数据
+    // 测试数据（当数据库无数据时使用）
     const testMarkdown = `【北交所打新 商机预告 / 公告】
 
 周三：晨光电机 (920011,2026 年 3 月 25 日 申购)
@@ -512,26 +512,20 @@ export function initApp(): void {
 公司简介：发行价格 15.50 元 / 股。发行数量 2066.6667 万股。市盈率 14.96 倍。主营业务是微特电机的研发、生产和销售，主要产品有交流串激电机、直流无刷电机、直流有刷电机，是国家专精特新 "小巨人" 与浙江 "隐形冠军" 企业，超六成收入来自清洁电器领域，客户涵盖新宝股份、德尔玛等头部品牌
 
 温馨提示：近期 1 次打新，请提前备好资金`;
-
-    // 开发环境直接使用测试数据预览
-    const isDev = import.meta.env.VITE_COZE_PROJECT_ENV !== 'PROD';
-    if (isDev) {
-      console.log('开发环境，使用测试数据预览');
-      renderAnnouncement(testMarkdown);
-      return;
-    }
     
     try {
       const response = await fetch('/api/announcements/latest');
       const result = await response.json();
       
       if (result.success && result.data && result.data.markdown_content) {
+        console.log('从数据库加载最新公告');
         renderAnnouncement(result.data.markdown_content);
       } else {
+        console.log('数据库无数据，使用测试数据');
         renderAnnouncement(testMarkdown);
       }
     } catch (error) {
-      console.log('暂无历史公告，使用测试数据样例');
+      console.log('加载失败，使用测试数据');
       renderAnnouncement(testMarkdown);
     }
   }
