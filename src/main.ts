@@ -42,18 +42,18 @@ export function initApp(): void {
       
       <!-- 顶部标题区 -->
       <header class="relative z-10 px-4 pt-6 pb-3">
-        <div class="flex items-center justify-between">
-          <h1 class="text-white text-lg font-bold">
+        <div class="flex items-end justify-between">
+          <h1 class="text-white text-lg font-bold self-center">
             北交所打新公告
           </h1>
           
-          <!-- 右上角图片 -->
-          <div class="relative flex-shrink-0">
+          <!-- 右上角图片（底部与标题区底部重叠） -->
+          <div class="relative flex-shrink-0" style="margin-bottom: -20px; z-index: 10;">
             <img 
               src="/logo.png" 
               alt="北交所打新" 
-              class="object-contain w-16 h-16"
-              style="filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
+              class="object-contain"
+              style="width: 80px; height: 80px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
             />
           </div>
         </div>
