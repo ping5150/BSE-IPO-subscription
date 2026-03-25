@@ -193,7 +193,7 @@ export function initApp(): void {
       <footer class="z-10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-4 sm:pb-6 text-center">
           <p class="text-blue-200 text-xs">
-            © 2025 军师子牙
+            军师子牙
           </p>
         </div>
       </footer>
