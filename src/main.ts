@@ -149,13 +149,6 @@ export function initApp(): void {
         </button>
       </div>
 
-      <!-- 底部 -->
-      <footer class="px-4 py-2 mt-auto text-center">
-        <p class="text-blue-200 text-xs">
-          军师子牙
-        </p>
-      </footer>
-
     </div>
   `;
 
