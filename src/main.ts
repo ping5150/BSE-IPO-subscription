@@ -53,7 +53,7 @@ export function initApp(): void {
                 src="/logo.png" 
                 alt="北交所打新" 
                 class="object-contain"
-                style="width: 80px; height: 80px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
+                style="width: 104px; height: 104px; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));"
               />
             </div>
           </div>
