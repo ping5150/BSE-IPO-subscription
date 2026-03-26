@@ -47,8 +47,8 @@ export function initApp(): void {
             北交所打新公告
           </h1>
             
-            <!-- 右上角图片（底部与标题区底部重叠） -->
-            <div class="flex-shrink-0 relative" style="margin-bottom: -20px; z-index: 10;">
+            <!-- 右上角图片（底部与标题区底部重叠，在卡片下层） -->
+            <div class="flex-shrink-0 relative" style="margin-bottom: -20px;">
               <img 
                 src="/logo.png" 
                 alt="北交所打新" 
@@ -60,8 +60,8 @@ export function initApp(): void {
       </header>
 
       <!-- 中部核心内容区 -->
-      <main class="px-4 pb-2 flex-shrink-0">
-        <div class="bg-white rounded-xl overflow-hidden shadow-lg">
+      <main class="px-4 pb-2 flex-shrink-0 relative">
+        <div class="bg-white rounded-xl overflow-hidden shadow-lg relative">
           
           <!-- 日期选择和更新按钮 -->
           <div class="p-3 border-b border-gray-100 bg-gray-50">
