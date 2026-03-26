@@ -41,14 +41,14 @@ export function initApp(): void {
       ` : ''}
       
       <!-- 顶部标题区 -->
-      <header class="px-4 pt-4 pb-2 flex-shrink-0">
+      <header class="px-4 pt-4 pb-2 flex-shrink-0 relative overflow-visible">
         <div class="flex items-center justify-between">
-          <h1 class="text-white font-bold" style="font-size: 1.25rem; letter-spacing: 0.25em;">
+          <h1 class="text-white font-bold self-center" style="font-size: 1.25rem; letter-spacing: 0.25em;">
             北交所打新公告
           </h1>
             
-            <!-- 右上角图片 -->
-            <div class="flex-shrink-0">
+            <!-- 右上角图片（底部与标题区底部重叠） -->
+            <div class="flex-shrink-0 relative" style="margin-bottom: -20px; z-index: 10;">
               <img 
                 src="/logo.png" 
                 alt="北交所打新" 
