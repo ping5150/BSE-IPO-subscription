@@ -47,8 +47,8 @@ export function initApp(): void {
             北交所打新公告
           </h1>
             
-            <!-- 右上角图片（底部与标题区底部重叠） -->
-            <div class="flex-shrink-0 relative" style="margin-bottom: -20px; z-index: 10;">
+            <!-- 右上角图片（底部与标题区底部重叠，层级在内容卡片下面） -->
+            <div class="flex-shrink-0 relative" style="margin-bottom: -20px; z-index: 1;">
               <img 
                 src="/logo.png" 
                 alt="北交所打新" 
