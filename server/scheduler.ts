@@ -321,6 +321,14 @@ export class WorkflowScheduler {
   }
 
   /**
+   * 立即重新加载配置并重启定时任务
+   */
+  async reloadConfig() {
+    console.log('[Scheduler] 立即重新加载配置');
+    await this.loadConfigAndSchedule();
+  }
+
+  /**
    * 获取当前配置
    */
   getConfig(): SchedulerDBConfig | null {

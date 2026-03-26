@@ -657,7 +657,10 @@ router.put('/api/scheduler/config', async (req, res) => {
       return res.status(500).json({ error: '保存定时任务配置失败' });
     }
 
-    res.json({ success: true, data, message: '配置已保存，将在5分钟内生效' });
+    // 立即刷新调度器配置
+    await workflowScheduler.reloadConfig();
+
+    res.json({ success: true, data, message: '配置已保存并立即生效' });
   } catch (error) {
     console.error('[Update Scheduler Config] Error:', error);
     res.status(500).json({ error: error instanceof Error ? error.message : '保存定时任务配置失败' });
