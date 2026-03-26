@@ -22,7 +22,7 @@ export function initApp(): void {
 
   // 前台页面（默认显示）
   app.innerHTML = `
-    <div class="relative overflow-hidden flex flex-col" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%); min-height: 100vh;">
+    <div class="min-h-screen flex flex-col" style="background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);">
       
       ${showManageBtn ? `
       <!-- 管理后台入口按钮 -->
@@ -41,14 +41,14 @@ export function initApp(): void {
       ` : ''}
       
       <!-- 顶部标题区 -->
-      <header class="relative z-10 px-4 pt-4 pb-2">
-        <div class="flex items-end justify-between">
-          <h1 class="text-white font-bold self-center" style="font-size: 1.25rem; letter-spacing: 0.25em;">
+      <header class="px-4 pt-4 pb-2 flex-shrink-0">
+        <div class="flex items-center justify-between">
+          <h1 class="text-white font-bold" style="font-size: 1.25rem; letter-spacing: 0.25em;">
             北交所打新公告
           </h1>
             
-            <!-- 右上角图片（底部与标题区底部重叠） -->
-            <div class="relative flex-shrink-0" style="margin-bottom: -20px; z-index: 10;">
+            <!-- 右上角图片 -->
+            <div class="flex-shrink-0">
               <img 
                 src="/logo.png" 
                 alt="北交所打新" 
@@ -60,7 +60,7 @@ export function initApp(): void {
       </header>
 
       <!-- 中部核心内容区 -->
-      <main class="relative z-10 px-4 pb-2">
+      <main class="px-4 pb-2 flex-shrink-0">
         <div class="bg-white rounded-xl overflow-hidden shadow-lg">
           
           <!-- 日期选择和更新按钮 -->
@@ -170,7 +170,7 @@ export function initApp(): void {
       </main>
 
       <!-- 底部 -->
-      <footer class="relative z-10 px-4 text-center" style="padding-bottom: 4px;">
+      <footer class="px-4 py-2 mt-auto text-center">
         <p class="text-blue-200 text-xs">
           军师子牙
         </p>

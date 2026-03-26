@@ -22,26 +22,6 @@ body {
   background: linear-gradient(135deg, #1E3A8A 0%, #3B82F6 100%);
 }
 
-/* 移动端适配 */
-@media screen and (min-width: 768px) {
-  body {
-    display: flex;
-    justify-content: center;
-  }
-  
-  #app {
-    max-width: 414px;
-    box-shadow: 0 0 60px rgba(59, 130, 246, 0.3);
-    border-radius: 0;
-  }
-  
-  /* 后台管理页面不限制宽度 */
-  #app:has(.bg-gray-50) {
-    max-width: none;
-    box-shadow: none;
-  }
-}
-
 /* 动画效果 */
 @keyframes fadeInUp {
   from {
