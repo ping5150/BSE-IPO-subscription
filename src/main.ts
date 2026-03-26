@@ -97,11 +97,20 @@ export function initApp(): void {
             </div>
             
             <div id="stockList" class="space-y-3">
-              <!-- 加载中状态 -->
-              <div class="text-center text-gray-400 py-8">
-                <div class="animate-pulse">
-                  <div class="h-4 bg-gray-200 rounded w-3/4 mx-auto mb-2"></div>
-                  <div class="h-3 bg-gray-200 rounded w-1/2 mx-auto"></div>
+              <!-- 默认内容 -->
+              <div class="bg-blue-50 rounded-xl p-3">
+                <div class="flex items-center mb-2">
+                  <span class="inline-block bg-blue-500 text-white text-xs px-2 py-0.5 rounded font-medium">周三</span>
+                  <span class="ml-2 font-semibold text-gray-800 text-sm">晨光电机</span>
+                </div>
+                <p class="text-gray-500 text-xs mb-2">920011 · 2026年3月25日 申购</p>
+                <div class="space-y-1 text-xs">
+                  <p class="text-gray-700">
+                    <span>💰</span> 顶格 <span class="font-medium text-gray-900">1441.50 万元</span>
+                  </p>
+                  <p class="text-gray-700">
+                    <span>💰</span> 预测门槛 <span class="font-medium text-gray-900">480-485 万元</span>
+                  </p>
                 </div>
               </div>
             </div>
@@ -128,7 +137,7 @@ export function initApp(): void {
             </div>
             <div id="tipsContent" class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 border border-amber-100/50">
               <p class="text-xs text-gray-700 leading-relaxed">
-                加载中...
+                近期 1 次打新，请提前备好资金
               </p>
             </div>
           </div>
@@ -443,6 +452,15 @@ export function initApp(): void {
 
   // 页面加载时自动获取最新公告
   async function loadLatestAnnouncement() {
+    // 开发环境测试数据
+    const devMarkdown = `【北交所打新 商机预告 / 公告】
+
+周三：晨光电机 (920011,2026年3月25日 申购)
+顶格申购金额 1441.50万元
+预测门槛金额 480-485万元
+
+温馨提示：近期 1 次打新，请提前备好资金`;
+
     try {
       const response = await fetch('/api/announcements/latest');
       const result = await response.json();
@@ -450,24 +468,32 @@ export function initApp(): void {
       if (result.success && result.data && result.data.markdown_content) {
         renderAnnouncement(result.data.markdown_content);
       } else {
-        // 无数据时显示空状态
+        // 开发环境：无数据时使用测试数据
+        if (import.meta.env.VITE_COZE_PROJECT_ENV !== 'PROD') {
+          renderAnnouncement(devMarkdown);
+        } else {
+          stockList.innerHTML = `
+            <div class="text-center text-gray-400 py-8">
+              <p class="text-sm">暂无公告数据</p>
+              <p class="text-xs mt-2">请点击"更新"按钮获取最新数据</p>
+            </div>
+          `;
+          tipsContent.innerHTML = `<p class="text-xs text-gray-700 leading-relaxed">暂无提示</p>`;
+        }
+      }
+    } catch (error) {
+      // 开发环境：加载失败时使用测试数据
+      if (import.meta.env.VITE_COZE_PROJECT_ENV !== 'PROD') {
+        renderAnnouncement(devMarkdown);
+      } else {
         stockList.innerHTML = `
           <div class="text-center text-gray-400 py-8">
-            <p class="text-sm">暂无公告数据</p>
-            <p class="text-xs mt-2">请点击"更新"按钮获取最新数据</p>
+            <p class="text-sm">加载失败</p>
+            <p class="text-xs mt-2">请点击"更新"按钮重试</p>
           </div>
         `;
         tipsContent.innerHTML = `<p class="text-xs text-gray-700 leading-relaxed">暂无提示</p>`;
       }
-    } catch (error) {
-      // 加载失败时显示空状态
-      stockList.innerHTML = `
-        <div class="text-center text-gray-400 py-8">
-          <p class="text-sm">加载失败</p>
-          <p class="text-xs mt-2">请点击"更新"按钮重试</p>
-        </div>
-      `;
-      tipsContent.innerHTML = `<p class="text-xs text-gray-700 leading-relaxed">暂无提示</p>`;
     }
   }
 
