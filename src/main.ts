@@ -93,7 +93,7 @@ export function initApp(): void {
           <div id="announcementContent" class="p-4">
             <div class="flex items-center mb-3">
               <div class="w-1 h-4 rounded-full bg-gradient-to-b from-blue-500 to-blue-600"></div>
-              <h2 class="text-sm font-bold ml-2 text-gray-800">📌 本周公告</h2>
+              <h2 class="text-sm font-bold ml-2 text-gray-800">📌 本周新股（只展示最新）</h2>
             </div>
             
             <div id="stockList" class="space-y-3">
