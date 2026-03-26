@@ -127,99 +127,6 @@ export function initAdmin(): void {
               </div>
             </div>
 
-            <!-- 当前配置 -->
-            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-              <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-gray-50">
-                <div class="flex items-center">
-                  <div class="w-1 h-4 sm:h-5 bg-green-500 rounded-full mr-2 sm:mr-3"></div>
-                  <h2 class="text-base sm:text-lg font-semibold text-gray-800">当前配置</h2>
-                </div>
-              </div>
-              
-              <div class="p-4 sm:p-6 space-y-4 sm:space-y-5">
-                <!-- 配置名称 -->
-                <div>
-                  <label for="configName" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
-                    配置名称
-                  </label>
-                  <input 
-                    type="text" 
-                    id="configName" 
-                    placeholder="例如：生产环境"
-                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
-                  />
-                </div>
-
-                <!-- API配置 -->
-                <div>
-                  <label for="apiKey" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
-                    API Key
-                  </label>
-                  <div class="relative">
-                    <input 
-                      type="password" 
-                      id="apiKey" 
-                      placeholder="请输入扣子 API Key"
-                      value="${DEFAULT_API_KEY}"
-                      class="w-full px-3 sm:px-4 py-2 sm:py-2.5 pr-10 sm:pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
-                    />
-                    <button 
-                      type="button"
-                      id="toggleApiKeyBtn"
-                      class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 transition-colors"
-                      title="显示/隐藏 API Key"
-                    >
-                      <!-- 眼睛闭合图标 -->
-                      <svg id="eyeOffIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
-                      </svg>
-                      <!-- 眼睛睁开图标 (默认隐藏) -->
-                      <svg id="eyeOnIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label for="webhookUrl" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
-                    Webhook URL
-                  </label>
-                  <input 
-                    type="text" 
-                    id="webhookUrl" 
-                    placeholder="请输入工作流 Webhook URL"
-                    value="${DEFAULT_WEBHOOK_URL}"
-                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
-                  />
-                </div>
-
-                <div>
-                  <label for="description" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
-                    描述（可选）
-                  </label>
-                  <input 
-                    type="text" 
-                    id="description" 
-                    placeholder="配置描述"
-                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
-                  />
-                </div>
-
-                <!-- 保存配置按钮 -->
-                <button 
-                  id="saveConfigBtn" 
-                  class="w-full py-2.5 sm:py-3 px-4 sm:px-6 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white text-sm sm:text-base font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center"
-                >
-                  <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                  </svg>
-                  <span id="saveConfigText">保存配置</span>
-                </button>
-              </div>
-            </div>
-
             <!-- 定时任务配置 -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
               <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-gray-50">
@@ -365,6 +272,107 @@ export function initAdmin(): void {
         </div>
       </main>
 
+      <!-- 配置详情模态框 -->
+      <div id="configModal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeConfigModal()"></div>
+        <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl overflow-hidden">
+          <div class="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200 bg-gray-50">
+            <div class="flex items-center">
+              <div class="w-1 h-4 sm:h-5 bg-blue-500 rounded-full mr-2 sm:mr-3"></div>
+              <h2 id="configModalTitle" class="text-base sm:text-lg font-semibold text-gray-800">配置详情</h2>
+            </div>
+            <button 
+              onclick="closeConfigModal()"
+              class="p-1.5 sm:p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+          <div class="p-4 sm:p-6 overflow-y-auto" style="height: calc(100vh - 60px);">
+            <div class="space-y-4">
+              <!-- 配置名称 -->
+              <div>
+                <label for="modalConfigName" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                  配置名称
+                </label>
+                <input 
+                  type="text" 
+                  id="modalConfigName" 
+                  placeholder="例如：北交所工作流"
+                  class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
+                />
+              </div>
+
+              <!-- API配置 -->
+              <div>
+                <label for="modalApiKey" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                  API Key
+                </label>
+                <div class="relative">
+                  <input 
+                    type="password" 
+                    id="modalApiKey" 
+                    placeholder="请输入扣子 API Key"
+                    class="w-full px-3 sm:px-4 py-2 sm:py-2.5 pr-10 sm:pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
+                  />
+                  <button 
+                    type="button"
+                    id="modalToggleApiKeyBtn"
+                    class="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 transition-colors"
+                    title="显示/隐藏 API Key"
+                  >
+                    <svg id="modalEyeOffIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/>
+                    </svg>
+                    <svg id="modalEyeOnIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label for="modalWebhookUrl" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                  Webhook URL
+                </label>
+                <input 
+                  type="text" 
+                  id="modalWebhookUrl" 
+                  placeholder="请输入工作流 Webhook URL"
+                  class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
+                />
+              </div>
+
+              <div>
+                <label for="modalDescription" class="block text-xs sm:text-sm font-medium text-gray-700 mb-1.5 sm:mb-2">
+                  描述（可选）
+                </label>
+                <input 
+                  type="text" 
+                  id="modalDescription" 
+                  placeholder="配置描述"
+                  class="w-full px-3 sm:px-4 py-2 sm:py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm text-gray-900"
+                />
+              </div>
+
+              <!-- 保存配置按钮 -->
+              <button 
+                id="modalSaveConfigBtn" 
+                class="w-full py-2.5 sm:py-3 px-4 sm:px-6 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white text-sm sm:text-base font-semibold rounded-lg shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center"
+              >
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span id="modalSaveConfigText">保存配置</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 执行日志模态框 -->
       <div id="historyModal" class="fixed inset-0 z-50 hidden">
         <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeHistoryModal()"></div>
@@ -394,20 +402,22 @@ export function initAdmin(): void {
 
   // 获取元素
   const statusMessage = document.getElementById('status-message') as HTMLDivElement;
-  const configNameInput = document.getElementById('configName') as HTMLInputElement;
-  const apiKeyInput = document.getElementById('apiKey') as HTMLInputElement;
-  const webhookUrlInput = document.getElementById('webhookUrl') as HTMLInputElement;
-  const descriptionInput = document.getElementById('description') as HTMLInputElement;
-  const saveConfigBtn = document.getElementById('saveConfigBtn') as HTMLButtonElement;
-  const saveConfigText = document.getElementById('saveConfigText') as HTMLSpanElement;
-  const addConfigBtn = document.getElementById('addConfigBtn') as HTMLButtonElement;
   const configList = document.getElementById('configList') as HTMLDivElement;
   const showHistoryBtn = document.getElementById('showHistoryBtn') as HTMLButtonElement;
+  const addConfigBtn = document.getElementById('addConfigBtn') as HTMLButtonElement;
 
-  // API Key 显示/隐藏相关元素
-  const toggleApiKeyBtn = document.getElementById('toggleApiKeyBtn') as HTMLButtonElement;
-  const eyeOffIcon = document.getElementById('eyeOffIcon') as HTMLElement;
-  const eyeOnIcon = document.getElementById('eyeOnIcon') as HTMLElement;
+  // 配置详情模态框元素
+  const configModal = document.getElementById('configModal') as HTMLDivElement;
+  const configModalTitle = document.getElementById('configModalTitle') as HTMLHeadingElement;
+  const modalConfigName = document.getElementById('modalConfigName') as HTMLInputElement;
+  const modalApiKey = document.getElementById('modalApiKey') as HTMLInputElement;
+  const modalWebhookUrl = document.getElementById('modalWebhookUrl') as HTMLInputElement;
+  const modalDescription = document.getElementById('modalDescription') as HTMLInputElement;
+  const modalSaveConfigBtn = document.getElementById('modalSaveConfigBtn') as HTMLButtonElement;
+  const modalSaveConfigText = document.getElementById('modalSaveConfigText') as HTMLSpanElement;
+  const modalToggleApiKeyBtn = document.getElementById('modalToggleApiKeyBtn') as HTMLButtonElement;
+  const modalEyeOffIcon = document.getElementById('modalEyeOffIcon') as HTMLElement;
+  const modalEyeOnIcon = document.getElementById('modalEyeOnIcon') as HTMLElement;
 
   let currentConfigId: number | null = null;
   let configs: WorkflowConfig[] = [];
@@ -577,7 +587,7 @@ export function initAdmin(): void {
   // 渲染配置列表
   function renderConfigList() {
     if (configs.length === 0) {
-      configList.innerHTML = '<div class="text-center text-gray-400 py-4 text-xs sm:text-sm">暂无配置，请先保存配置</div>';
+      configList.innerHTML = '<div class="text-center text-gray-400 py-4 text-xs sm:text-sm">暂无配置，点击"新增"添加</div>';
       return;
     }
 
@@ -592,7 +602,7 @@ export function initAdmin(): void {
             <div class="text-xs text-gray-500 truncate">${config.webhook_url ? 'Webhook' : 'ID: ' + config.workflow_id}</div>
           </div>
         </div>
-        <button onclick="deleteConfig(${config.id})" class="text-red-500 hover:text-red-700 text-xs sm:text-sm px-2 py-1 flex-shrink-0">
+        <button onclick="event.stopPropagation(); deleteConfig(${config.id})" class="text-red-500 hover:text-red-700 text-xs sm:text-sm px-2 py-1 flex-shrink-0">
           删除
         </button>
       </div>
@@ -603,16 +613,38 @@ export function initAdmin(): void {
     (window as any).deleteConfig = deleteConfig;
   }
 
-  // 选择配置
+  // 打开配置详情模态框
+  function openConfigModal(config?: WorkflowConfig) {
+    if (config) {
+      currentConfigId = config.id;
+      configModalTitle.textContent = '编辑配置';
+      modalConfigName.value = config.name;
+      modalApiKey.value = config.api_key;
+      modalWebhookUrl.value = config.webhook_url || '';
+      modalDescription.value = config.description || '';
+    } else {
+      currentConfigId = null;
+      configModalTitle.textContent = '新增配置';
+      modalConfigName.value = '';
+      modalApiKey.value = DEFAULT_API_KEY;
+      modalWebhookUrl.value = DEFAULT_WEBHOOK_URL;
+      modalDescription.value = '';
+    }
+    configModal.classList.remove('hidden');
+  }
+
+  // 关闭配置详情模态框
+  function closeConfigModal() {
+    configModal.classList.add('hidden');
+  }
+
+  // 选择配置 - 打开详情模态框并激活
   async function selectConfig(id: number) {
     const config = configs.find(c => c.id === id);
     if (!config) return;
 
-    currentConfigId = id;
-    configNameInput.value = config.name;
-    apiKeyInput.value = config.api_key;
-    webhookUrlInput.value = config.webhook_url || config.workflow_id || '';
-    descriptionInput.value = config.description || '';
+    // 打开模态框
+    openConfigModal(config);
 
     // 激活配置
     try {
@@ -624,7 +656,6 @@ export function initAdmin(): void {
       
       // 重新加载列表
       await loadConfigs();
-      showStatus('已切换到配置: ' + config.name, 'success');
     } catch (error) {
       console.error('激活配置失败:', error);
     }
@@ -643,11 +674,8 @@ export function initAdmin(): void {
       if (result.success) {
         await loadConfigs();
         if (currentConfigId === id) {
+          closeConfigModal();
           currentConfigId = null;
-          configNameInput.value = '';
-          apiKeyInput.value = DEFAULT_API_KEY;
-          webhookUrlInput.value = DEFAULT_WEBHOOK_URL;
-          descriptionInput.value = '';
         }
         showStatus('配置已删除', 'success');
       }
@@ -656,30 +684,28 @@ export function initAdmin(): void {
     }
   }
 
+  // 添加全局关闭函数
+  (window as any).closeConfigModal = closeConfigModal;
+
   // API Key 显示/隐藏切换
-  toggleApiKeyBtn.addEventListener('click', () => {
-    const isPassword = apiKeyInput.type === 'password';
-    apiKeyInput.type = isPassword ? 'text' : 'password';
-    eyeOffIcon.classList.toggle('hidden', isPassword);
-    eyeOnIcon.classList.toggle('hidden', !isPassword);
+  modalToggleApiKeyBtn.addEventListener('click', () => {
+    const isPassword = modalApiKey.type === 'password';
+    modalApiKey.type = isPassword ? 'text' : 'password';
+    modalEyeOffIcon.classList.toggle('hidden', isPassword);
+    modalEyeOnIcon.classList.toggle('hidden', !isPassword);
   });
 
   // 新增配置
   addConfigBtn.addEventListener('click', () => {
-    currentConfigId = null;
-    configNameInput.value = '';
-    apiKeyInput.value = DEFAULT_API_KEY;
-    webhookUrlInput.value = DEFAULT_WEBHOOK_URL;
-    descriptionInput.value = '';
-    configNameInput.focus();
+    openConfigModal();
   });
 
   // 保存配置
-  saveConfigBtn.addEventListener('click', async () => {
-    const name = configNameInput.value.trim();
-    const apiKey = apiKeyInput.value.trim();
-    const webhookUrl = webhookUrlInput.value.trim();
-    const description = descriptionInput.value.trim();
+  modalSaveConfigBtn.addEventListener('click', async () => {
+    const name = modalConfigName.value.trim();
+    const apiKey = modalApiKey.value.trim();
+    const webhookUrl = modalWebhookUrl.value.trim();
+    const description = modalDescription.value.trim();
 
     if (!name) {
       showStatus('请输入配置名称', 'error');
@@ -696,8 +722,8 @@ export function initAdmin(): void {
       return;
     }
 
-    saveConfigBtn.disabled = true;
-    saveConfigText.textContent = '保存中...';
+    modalSaveConfigBtn.disabled = true;
+    modalSaveConfigText.textContent = '保存中...';
 
     try {
       const url = currentConfigId 
@@ -726,26 +752,27 @@ export function initAdmin(): void {
         currentConfigId = result.data.id;
         
         // 成功反馈
-        saveConfigText.textContent = '已保存 ✓';
-        saveConfigBtn.classList.remove('from-green-500', 'to-green-600', 'hover:from-green-600', 'hover:to-green-700');
-        saveConfigBtn.classList.add('from-emerald-500', 'to-emerald-600');
+        modalSaveConfigText.textContent = '已保存 ✓';
+        modalSaveConfigBtn.classList.remove('from-green-500', 'to-green-600', 'hover:from-green-600', 'hover:to-green-700');
+        modalSaveConfigBtn.classList.add('from-emerald-500', 'to-emerald-600');
         
-        // 2秒后恢复按钮状态
+        // 2秒后恢复按钮状态并关闭模态框
         setTimeout(() => {
-          saveConfigText.textContent = '保存配置';
-          saveConfigBtn.classList.remove('from-emerald-500', 'to-emerald-600');
-          saveConfigBtn.classList.add('from-green-500', 'to-green-600', 'hover:from-green-600', 'hover:to-green-700');
-          saveConfigBtn.disabled = false;
-        }, 2000);
+          modalSaveConfigText.textContent = '保存配置';
+          modalSaveConfigBtn.classList.remove('from-emerald-500', 'to-emerald-600');
+          modalSaveConfigBtn.classList.add('from-green-500', 'to-green-600', 'hover:from-green-600', 'hover:to-green-700');
+          modalSaveConfigBtn.disabled = false;
+          closeConfigModal();
+        }, 1500);
       } else {
         showStatus(result.error || '保存失败', 'error');
-        saveConfigBtn.disabled = false;
-        saveConfigText.textContent = '保存配置';
+        modalSaveConfigBtn.disabled = false;
+        modalSaveConfigText.textContent = '保存配置';
       }
     } catch (error) {
       showStatus('保存失败', 'error');
-      saveConfigBtn.disabled = false;
-      saveConfigText.textContent = '保存配置';
+      modalSaveConfigBtn.disabled = false;
+      modalSaveConfigText.textContent = '保存配置';
     }
   });
 
