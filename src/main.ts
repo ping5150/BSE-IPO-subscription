@@ -486,28 +486,68 @@ export function initApp(): void {
       copyAllBtn.disabled = true;
       copyAllBtnText.textContent = '复制中...';
 
-      // 复制到剪贴板
-      await navigator.clipboard.writeText(latestMarkdownContent);
+      // 尝试使用现代 Clipboard API
+      let copySuccess = false;
       
-      // 显示成功状态
-      copyAllBtnText.textContent = '已复制到剪贴板！';
-      copyAllBtn.classList.remove('from-green-500', 'to-green-600', 'hover:from-green-600', 'hover:to-green-700');
-      copyAllBtn.classList.add('from-emerald-500', 'to-emerald-600');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(latestMarkdownContent);
+          copySuccess = true;
+        } catch {
+          // Clipboard API 失败，使用 fallback
+          copySuccess = false;
+        }
+      }
       
-      showStatus('公告内容已复制到剪贴板', 'success');
+      // Fallback: 使用传统的 execCommand 方法（兼容更多移动浏览器）
+      if (!copySuccess) {
+        const textArea = document.createElement('textarea');
+        textArea.value = latestMarkdownContent;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-9999px';
+        textArea.style.top = '0';
+        textArea.style.width = '2em';
+        textArea.style.height = '2em';
+        textArea.style.padding = '0';
+        textArea.style.border = 'none';
+        textArea.style.outline = 'none';
+        textArea.style.boxShadow = 'none';
+        textArea.style.background = 'transparent';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+        
+        try {
+          const successful = document.execCommand('copy');
+          document.body.removeChild(textArea);
+          if (!successful) {
+            throw new Error('execCommand failed');
+          }
+          copySuccess = true;
+        } catch {
+          document.body.removeChild(textArea);
+          copySuccess = false;
+        }
+      }
+      
+      if (copySuccess) {
+        // 显示成功状态
+        copyAllBtnText.textContent = '已复制到剪贴板！';
+        showStatus('公告内容已复制到剪贴板', 'success');
 
-      // 2秒后恢复按钮状态
-      setTimeout(() => {
-        copyAllBtn.disabled = false;
-        copyAllBtnText.textContent = '一键复制公告内容';
-        copyAllBtn.classList.remove('from-emerald-500', 'to-emerald-600');
-        copyAllBtn.classList.add('from-green-500', 'to-green-600', 'hover:from-green-600', 'hover:to-green-700');
-      }, 2000);
+        // 2秒后恢复按钮状态
+        setTimeout(() => {
+          copyAllBtn.disabled = false;
+          copyAllBtnText.textContent = '一键复制公告内容';
+        }, 2000);
+      } else {
+        throw new Error('复制失败');
+      }
 
     } catch (error) {
       copyAllBtn.disabled = false;
       copyAllBtnText.textContent = '一键复制公告内容';
-      showStatus('复制失败，请重试', 'error');
+      showStatus('复制失败，请手动选择内容复制', 'error');
     }
   });
 }
