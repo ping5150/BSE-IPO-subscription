@@ -170,9 +170,14 @@ export class WorkflowScheduler {
       const minute = parseInt(parts[0]) || 0;
       const hour = parseInt(parts[1]) || 0;
 
+      // 使用指定时区计算当前时间和下次执行时间
       const now = new Date();
-      const next = new Date();
+      const nowInTz = new Date(now.toLocaleString('en-US', { timeZone: timezone }));
+      const tzOffset = nowInTz.getTime() - now.getTime();
+
+      const next = new Date(now);
       next.setHours(hour, minute, 0, 0);
+      next.setTime(next.getTime() + tzOffset);
 
       // 如果今天的执行时间已过，设为明天
       if (next <= now) {
