@@ -1023,6 +1023,12 @@ export function initAdmin(): void {
 
       if (result.success) {
         showStatus('定时任务已触发执行', 'success');
+        // 如果日志模态框已打开，刷新日志列表
+        const historyModal = document.getElementById('historyModal') as HTMLDivElement;
+        if (!historyModal.classList.contains('hidden')) {
+          // 显示加载中，稍后刷新
+          setTimeout(() => loadWorkflowLogs(), 2000);
+        }
       } else {
         showStatus(result.error || '触发失败', 'error');
       }
