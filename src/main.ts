@@ -276,40 +276,76 @@ export function initApp(): void {
       stocks.push(currentStock);
     }
 
+    // 解析申购日期，判断是否已过期
+    function parseSubscriptionDate(dateStr: string): Date | null {
+      // 格式：2026年3月25日 或 2026年03月25日
+      const match = dateStr.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+      if (match) {
+        const year = parseInt(match[1]);
+        const month = parseInt(match[2]) - 1; // 月份从0开始
+        const day = parseInt(match[3]);
+        return new Date(year, month, day);
+      }
+      return null;
+    }
+
+    // 判断申购日期是否已过期（申购日当天仍可申购，次日才算过期）
+    function isSubscriptionExpired(dateStr: string): boolean {
+      const subDate = parseSubscriptionDate(dateStr);
+      if (!subDate) return false;
+      
+      const today = new Date();
+      today.setHours(0, 0, 0, 0); // 只比较日期
+      subDate.setHours(0, 0, 0, 0);
+      
+      // 申购日次日才算过期
+      return subDate < today;
+    }
+
     // 渲染股票列表
     if (stocks.length > 0) {
-      stockList.innerHTML = stocks.map((stock, index) => `
-        <div class="bg-blue-50 rounded-xl p-3 mb-3 last:mb-0">
+      stockList.innerHTML = stocks.map((stock, index) => {
+        const isExpired = isSubscriptionExpired(stock.date);
+        const cardBgClass = isExpired ? 'bg-gray-100' : 'bg-blue-50';
+        const badgeBgClass = isExpired ? 'bg-gray-400' : 'bg-blue-500';
+        const textColorClass = isExpired ? 'text-gray-500' : 'text-gray-800';
+        const subTextColorClass = isExpired ? 'text-gray-400' : 'text-gray-500';
+        const borderClass = isExpired ? 'border-gray-200' : 'border-blue-100';
+        const introBgClass = isExpired ? 'bg-gray-200/50' : 'bg-white/70';
+        
+        return `
+        <div class="${cardBgClass} rounded-xl p-3 mb-3 last:mb-0 ${isExpired ? 'opacity-60' : ''}">
           <div class="flex items-center mb-2">
-            <span class="inline-block bg-blue-500 text-white text-xs px-2 py-0.5 rounded font-medium">${stock.weekday}</span>
-            <span class="ml-2 font-semibold text-gray-800 text-sm">${stock.name}</span>
+            <span class="inline-block ${badgeBgClass} text-white text-xs px-2 py-0.5 rounded font-medium">${stock.weekday}</span>
+            <span class="ml-2 font-semibold ${textColorClass} text-sm">${stock.name}</span>
+            ${isExpired ? '<span class="ml-2 text-xs text-gray-400">已过期</span>' : ''}
           </div>
-          <p class="text-gray-500 text-xs mb-2">${stock.code} · ${stock.date} 申购</p>
+          <p class="${subTextColorClass} text-xs mb-2">${stock.code} · ${stock.date} 申购</p>
           <div class="space-y-1 text-xs mb-2">
             ${stock.maxAmount ? `
-            <p class="text-gray-700">
-              <span>💰</span> 顶格 <span class="font-medium text-gray-900">${stock.maxAmount}</span>
+            <p class="${subTextColorClass}">
+              <span>💰</span> 顶格 <span class="font-medium ${isExpired ? 'text-gray-500' : 'text-gray-900'}">${stock.maxAmount}</span>
             </p>
             ` : ''}
             ${stock.threshold ? `
-            <p class="text-gray-700">
-              <span>🎯</span> 门槛 <span class="font-medium text-gray-900">${stock.threshold}</span>
+            <p class="${subTextColorClass}">
+              <span>🎯</span> 门槛 <span class="font-medium ${isExpired ? 'text-gray-500' : 'text-gray-900'}">${stock.threshold}</span>
             </p>
             ` : ''}
           </div>
           ${stock.companyIntro ? `
-          <div class="border-t border-blue-100 pt-2">
+          <div class="border-t ${borderClass} pt-2">
             <div class="flex items-center justify-between cursor-pointer select-none py-1" onclick="toggleCompanyIntro(${index})">
-              <span class="text-xs font-medium text-gray-600">📋 公司简介</span>
-              <span id="introToggle${index}" class="text-xs text-blue-500">展开 ▼</span>
+              <span class="text-xs font-medium ${subTextColorClass}">📋 公司简介</span>
+              <span id="introToggle${index}" class="text-xs ${isExpired ? 'text-gray-400' : 'text-blue-500'}">展开 ▼</span>
             </div>
-            <div id="companyIntro${index}" class="hidden mt-2 bg-white/70 rounded-lg p-2.5 text-xs text-gray-600 leading-relaxed">
+            <div id="companyIntro${index}" class="hidden mt-2 ${introBgClass} rounded-lg p-2.5 text-xs ${subTextColorClass} leading-relaxed">
               ${stock.companyIntro}
             </div>
           </div>
           ` : ''}
         </div>
-      `).join('');
+      `}).join('');
       
       // 添加展开/收起函数到全局
       (window as unknown as { toggleCompanyIntro: (index: number) => void }).toggleCompanyIntro = (index: number) => {
