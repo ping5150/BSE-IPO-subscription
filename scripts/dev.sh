@@ -31,4 +31,4 @@ echo "Clearing port ${PORT} before start."
 kill_port_if_listening
 echo "Starting express + Vite dev server on port ${PORT}..."
 
-PORT=$PORT npx tsx watch server/server.ts
+PORT=$PORT pnpm tsx watch server/server.ts

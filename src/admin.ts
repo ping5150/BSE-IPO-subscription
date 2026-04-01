@@ -127,13 +127,46 @@ export function initAdmin(): void {
               </div>
             </div>
 
-            <!-- 定时任务配置 -->
+            <!-- 内置定时任务（每天6点） -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+              <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-green-50">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center">
+                    <div class="w-1 h-4 sm:h-5 bg-green-500 rounded-full mr-2 sm:mr-3"></div>
+                    <h2 class="text-base sm:text-lg font-semibold text-gray-800">内置定时任务</h2>
+                    <span class="ml-2 px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded-full">固定</span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="p-4 sm:p-6">
+                <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg mb-3">
+                  <div class="flex items-center">
+                    <div id="builtInIndicator" class="w-3 h-3 rounded-full bg-green-500 mr-2 animate-pulse"></div>
+                    <span class="text-sm text-gray-600">每天 06:00 自动执行</span>
+                  </div>
+                  <span class="text-xs text-gray-500">不可修改</span>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="p-3 bg-gray-50 rounded-lg">
+                    <p class="text-xs text-gray-500">上次执行</p>
+                    <p id="builtInLastRun" class="text-sm font-medium text-gray-800 mt-1">-</p>
+                  </div>
+                  <div class="p-3 bg-gray-50 rounded-lg">
+                    <p class="text-xs text-gray-500">下次执行</p>
+                    <p id="builtInNextRun" class="text-sm font-medium text-gray-800 mt-1">-</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 可配置定时任务 -->
             <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
               <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 bg-gray-50">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center">
                     <div class="w-1 h-4 sm:h-5 bg-purple-500 rounded-full mr-2 sm:mr-3"></div>
-                    <h2 class="text-base sm:text-lg font-semibold text-gray-800">定时任务</h2>
+                    <h2 class="text-base sm:text-lg font-semibold text-gray-800">可配置定时任务</h2>
                   </div>
                   <div id="schedulerStatus" class="flex items-center gap-2">
                     <!-- 状态指示器 -->
@@ -861,6 +894,52 @@ export function initAdmin(): void {
   // 加载定时任务配置
   async function loadSchedulerConfig() {
     try {
+      // 获取所有定时任务状态
+      const statusResponse = await fetch('/api/scheduler/status');
+      const statusResult = await statusResponse.json();
+      
+      if (statusResult.success && statusResult.data) {
+        const { builtIn, configurable } = statusResult.data;
+        
+        // 更新内置定时任务状态
+        const builtInLastRunEl = document.getElementById('builtInLastRun');
+        const builtInNextRunEl = document.getElementById('builtInNextRun');
+        const builtInIndicator = document.getElementById('builtInIndicator');
+        
+        if (builtInIndicator) {
+          builtInIndicator.className = builtIn.isRunning 
+            ? 'w-3 h-3 rounded-full bg-green-500 mr-2 animate-pulse'
+            : 'w-3 h-3 rounded-full bg-gray-400 mr-2';
+        }
+        if (builtInLastRunEl) {
+          builtInLastRunEl.textContent = builtIn.lastRunAt ? formatDateTime(builtIn.lastRunAt) : '从未执行';
+        }
+        if (builtInNextRunEl) {
+          builtInNextRunEl.textContent = builtIn.nextRunAt ? formatDateTime(builtIn.nextRunAt) : '-';
+        }
+        
+        // 更新可配置定时任务状态
+        if (configurable) {
+          schedulerToggle.checked = configurable.isEnabled;
+          updateSchedulerStatus(configurable.isEnabled);
+          
+          if (configurable.last_run_at) {
+            lastRunTimeEl.textContent = formatDateTime(configurable.last_run_at);
+          }
+          if (configurable.last_run_status) {
+            const statusColor = configurable.last_run_status === 'success' ? 'text-green-600' :
+                               configurable.last_run_status === 'failed' ? 'text-red-600' : 'text-gray-600';
+            const statusText = configurable.last_run_status === 'success' ? '执行成功' :
+                              configurable.last_run_status === 'failed' ? '执行失败' : '未知';
+            lastRunStatusEl.innerHTML = `<span class="${statusColor}">${statusText}</span>`;
+          }
+          if (configurable.next_run_at) {
+            nextRunTimeEl.textContent = formatDateTime(configurable.next_run_at);
+          }
+        }
+      }
+      
+      // 获取可配置定时任务配置详情
       const response = await fetch('/api/scheduler/config');
       const result = await response.json();
       

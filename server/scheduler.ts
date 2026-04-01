@@ -23,9 +23,21 @@ interface SchedulerDBConfig {
 
 /**
  * 定时任务调度器
- * 支持动态配置定时任务时间
+ * 包含：
+ * 1. 内置定时任务：固定每天6点执行（不可配置）
+ * 2. 可配置定时任务：从数据库读取配置
  */
 export class WorkflowScheduler {
+  // 内置定时任务（每天6点）
+  private builtInTask: ScheduledTask | null = null;
+  private builtInConfig = {
+    cronExpression: '0 6 * * *',
+    timezone: 'Asia/Shanghai',
+    lastRunAt: null as Date | null,
+    nextRunAt: null as Date | null,
+  };
+
+  // 可配置定时任务
   private scheduledTask: ScheduledTask | null = null;
   private config: SchedulerConfig | null = null;
   private dbConfig: SchedulerDBConfig | null = null;
@@ -36,12 +48,50 @@ export class WorkflowScheduler {
    */
   init(config: SchedulerConfig) {
     this.config = config;
+    
+    // 启动内置定时任务（每天6点）
+    this.startBuiltInTask();
+    
+    // 加载并启动可配置定时任务
     this.loadConfigAndSchedule();
     
     // 每5分钟检查一次配置是否更新
     this.refreshInterval = setInterval(() => {
       this.checkConfigUpdate();
     }, 5 * 60 * 1000);
+  }
+
+  /**
+   * 启动内置定时任务（每天6点）
+   */
+  private startBuiltInTask() {
+    const { cronExpression, timezone } = this.builtInConfig;
+    
+    // 计算下次执行时间
+    this.builtInConfig.nextRunAt = this.getNextRunTime(cronExpression, timezone);
+    
+    this.builtInTask = cron.schedule(cronExpression, async () => {
+      const now = new Date();
+      const nowInTz = now.toLocaleString('zh-CN', { timeZone: timezone });
+      console.log(`[BuiltIn Scheduler] ===== 内置定时任务触发 =====`);
+      console.log(`[BuiltIn Scheduler] 触发时间(${timezone}): ${nowInTz}`);
+      
+      this.builtInConfig.lastRunAt = now;
+      await this.executeWorkflow('built-in');
+      
+      // 更新下次执行时间
+      this.builtInConfig.nextRunAt = this.getNextRunTime(cronExpression, timezone);
+      const nextRunInTz = this.builtInConfig.nextRunAt?.toLocaleString('zh-CN', { timeZone: timezone });
+      console.log(`[BuiltIn Scheduler] 下次执行时间: ${nextRunInTz}`);
+    }, {
+      timezone: timezone,
+    });
+
+    const nextRunInTz = this.builtInConfig.nextRunAt?.toLocaleString('zh-CN', { timeZone: timezone });
+    console.log(`[BuiltIn Scheduler] ===== 内置定时任务已启动 =====`);
+    console.log(`[BuiltIn Scheduler] Cron: ${cronExpression}`);
+    console.log(`[BuiltIn Scheduler] 时区: ${timezone}`);
+    console.log(`[BuiltIn Scheduler] 下次执行: ${nextRunInTz}`);
   }
 
   /**
@@ -57,14 +107,14 @@ export class WorkflowScheduler {
         .single();
 
       if (error) {
-        console.error('[Scheduler] 加载配置失败:', error);
+        console.error('[Configurable Scheduler] 加载配置失败:', error);
         return;
       }
 
       this.dbConfig = data as SchedulerDBConfig;
       this.scheduleTask();
     } catch (error) {
-      console.error('[Scheduler] 加载配置出错:', error);
+      console.error('[Configurable Scheduler] 加载配置出错:', error);
     }
   }
 
@@ -90,19 +140,19 @@ export class WorkflowScheduler {
         this.dbConfig?.timezone !== newConfig.timezone ||
         this.dbConfig?.is_enabled !== newConfig.is_enabled
       ) {
-        console.log('[Scheduler] 检测到配置更新，重新加载定时任务');
+        console.log('[Configurable Scheduler] 检测到配置更新，重新加载定时任务');
         this.dbConfig = newConfig;
         this.scheduleTask();
       } else {
         this.dbConfig = newConfig;
       }
     } catch (error) {
-      console.error('[Scheduler] 检查配置更新失败:', error);
+      console.error('[Configurable Scheduler] 检查配置更新失败:', error);
     }
   }
 
   /**
-   * 启动定时任务
+   * 启动可配置定时任务
    */
   private scheduleTask() {
     // 停止现有任务
@@ -112,12 +162,12 @@ export class WorkflowScheduler {
     }
 
     if (!this.dbConfig) {
-      console.warn('[Scheduler] 无配置，跳过定时任务');
+      console.warn('[Configurable Scheduler] 无配置，跳过定时任务');
       return;
     }
 
     if (!this.dbConfig.is_enabled) {
-      console.log('[Scheduler] 定时任务已禁用');
+      console.log('[Configurable Scheduler] 定时任务已禁用');
       this.updateNextRunTime(null);
       return;
     }
@@ -127,18 +177,17 @@ export class WorkflowScheduler {
 
     // 验证 cron 表达式
     if (!cron.validate(cronExpression)) {
-      console.error('[Scheduler] 无效的 cron 表达式:', cronExpression);
+      console.error('[Configurable Scheduler] 无效的 cron 表达式:', cronExpression);
       return;
     }
 
     this.scheduledTask = cron.schedule(cronExpression, async () => {
       const now = new Date();
       const nowInTz = now.toLocaleString('zh-CN', { timeZone: timezone });
-      console.log(`[Scheduler] ===== 定时任务触发 =====`);
-      console.log(`[Scheduler] 触发时间(UTC): ${now.toISOString()}`);
-      console.log(`[Scheduler] 触发时间(${timezone}): ${nowInTz}`);
-      console.log(`[Scheduler] Cron表达式: ${cronExpression}`);
-      await this.executeWorkflow();
+      console.log(`[Configurable Scheduler] ===== 可配置定时任务触发 =====`);
+      console.log(`[Configurable Scheduler] 触发时间(${timezone}): ${nowInTz}`);
+      console.log(`[Configurable Scheduler] Cron表达式: ${cronExpression}`);
+      await this.executeWorkflow('scheduled');
     }, {
       timezone: timezone,
     });
@@ -146,11 +195,10 @@ export class WorkflowScheduler {
     // 异步计算下次执行时间并记录日志
     this.calculateAndSaveNextRunTime(cronExpression, timezone).then(nextRun => {
       const nextRunInTz = nextRun ? nextRun.toLocaleString('zh-CN', { timeZone: timezone }) : 'N/A';
-      console.log(`[Scheduler] ===== 定时任务已启动 =====`);
-      console.log(`[Scheduler] Cron表达式: ${cronExpression}`);
-      console.log(`[Scheduler] 时区: ${timezone}`);
-      console.log(`[Scheduler] 下次执行时间(${timezone}): ${nextRunInTz}`);
-      console.log(`[Scheduler] 下次执行时间(UTC): ${nextRun?.toISOString() || 'N/A'}`);
+      console.log(`[Configurable Scheduler] ===== 可配置定时任务已启动 =====`);
+      console.log(`[Configurable Scheduler] Cron表达式: ${cronExpression}`);
+      console.log(`[Configurable Scheduler] 时区: ${timezone}`);
+      console.log(`[Configurable Scheduler] 下次执行时间: ${nextRunInTz}`);
     });
   }
 
@@ -163,7 +211,7 @@ export class WorkflowScheduler {
       await this.updateNextRunTime(nextRun);
       return nextRun;
     } catch (error) {
-      console.error('[Scheduler] 计算下次执行时间失败:', error);
+      console.error('[Configurable Scheduler] 计算下次执行时间失败:', error);
       return null;
     }
   }
@@ -173,14 +221,12 @@ export class WorkflowScheduler {
    */
   private getNextRunTime(cronExpression: string, timezone: string): Date | null {
     try {
-      // 解析 cron 表达式（简化处理：假设是 '分 时 * * *' 格式）
       const parts = cronExpression.split(' ');
       if (parts.length < 2) return null;
 
       const minute = parseInt(parts[0]) || 0;
       const hour = parseInt(parts[1]) || 0;
 
-      // 获取当前时间在目标时区的时间字符串
       const now = new Date();
       const nowInTzStr = now.toLocaleString('en-US', { 
         timeZone: timezone,
@@ -193,24 +239,17 @@ export class WorkflowScheduler {
         hour12: false
       });
 
-      // 解析当前时区时间
       const [datePart, timePart] = nowInTzStr.split(', ');
       const [month, day, year] = datePart.split('/');
-      const [currentHour, currentMinute, currentSecond] = timePart.split(':');
+      const [currentHour, currentMinute] = timePart.split(':');
 
-      // 构建今天在目标时区的执行时间（使用 YYYY-MM-DDTHH:mm:ss 格式）
-      const todayRunTimeStr = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`;
+      const todayRunTimeStr = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+08:00`;
+      const todayRunTime = new Date(todayRunTimeStr);
       
-      // 将目标时区的时间字符串解析为 UTC Date
-      // 因为 Date 构造函数会按本地时区解析，我们需要手动处理
-      const todayRunTime = new Date(todayRunTimeStr + '+08:00'); // 明确指定时区
-      
-      // 如果今天的执行时间已过，计算明天的
       const currentMinutes = parseInt(currentHour) * 60 + parseInt(currentMinute);
       const targetMinutes = hour * 60 + minute;
       
       if (currentMinutes >= targetMinutes) {
-        // 今天已过，计算明天
         const tomorrow = new Date(todayRunTime);
         tomorrow.setDate(tomorrow.getDate() + 1);
         return tomorrow;
@@ -238,18 +277,17 @@ export class WorkflowScheduler {
         })
         .eq('id', this.dbConfig.id);
     } catch (error) {
-      console.error('[Scheduler] 更新下次执行时间失败:', error);
+      console.error('[Configurable Scheduler] 更新下次执行时间失败:', error);
     }
   }
 
   /**
    * 执行工作流
    */
-  private async executeWorkflow() {
+  private async executeWorkflow(executionType: 'built-in' | 'scheduled') {
     const startTime = Date.now();
 
     try {
-      // 每次执行时从数据库获取最新的工作流配置
       const client = getSupabaseClient();
       const { data: workflowConfig, error } = await client
         .from('workflow_configs')
@@ -260,16 +298,17 @@ export class WorkflowScheduler {
 
       if (error || !workflowConfig) {
         console.error('[Scheduler] 未找到有效的工作流配置');
-        await this.updateRunStatus('failed', 0);
+        if (executionType === 'scheduled' && this.dbConfig) {
+          await this.updateRunStatus('failed', 0);
+        }
         return;
       }
 
       const today = new Date();
       const currentDate = today.toISOString().split('T')[0];
+      const logPrefix = executionType === 'built-in' ? '[BuiltIn Scheduler]' : '[Configurable Scheduler]';
+      console.log(`${logPrefix} 执行日期: ${currentDate}`);
 
-      console.log(`[Scheduler] 执行日期: ${currentDate}`);
-
-      // 调用内部API执行工作流，使用数据库中最新的配置
       const response = await fetch(`${this.config?.workflowUrl || `http://localhost:5000`}/api/workflow/run`, {
         method: 'POST',
         headers: {
@@ -280,7 +319,7 @@ export class WorkflowScheduler {
           api_key: workflowConfig.api_key,
           webhook_url: workflowConfig.webhook_url,
           workflow_id: workflowConfig.workflow_id,
-          execution_type: 'scheduled',
+          execution_type: executionType === 'built-in' ? 'built-in' : 'scheduled',
         }),
       });
 
@@ -288,21 +327,26 @@ export class WorkflowScheduler {
       const executionTimeMs = Date.now() - startTime;
 
       if (result.success) {
-        console.log('[Scheduler] 工作流执行成功');
-        await this.updateRunStatus('success', executionTimeMs);
+        console.log(`${logPrefix} 工作流执行成功`);
       } else {
-        console.error('[Scheduler] 工作流执行失败:', result.error);
-        await this.updateRunStatus('failed', executionTimeMs);
+        console.error(`${logPrefix} 工作流执行失败:`, result.error);
+      }
+
+      // 只更新可配置定时任务的状态到数据库
+      if (executionType === 'scheduled' && this.dbConfig) {
+        await this.updateRunStatus(result.success ? 'success' : 'failed', executionTimeMs);
       }
     } catch (error) {
       const executionTimeMs = Date.now() - startTime;
       console.error('[Scheduler] 执行出错:', error);
-      await this.updateRunStatus('error', executionTimeMs);
+      if (executionType === 'scheduled' && this.dbConfig) {
+        await this.updateRunStatus('error', executionTimeMs);
+      }
     }
   }
 
   /**
-   * 更新执行状态
+   * 更新执行状态（仅用于可配置定时任务）
    */
   private async updateRunStatus(status: string, _executionTimeMs: number) {
     if (!this.dbConfig) return;
@@ -319,11 +363,9 @@ export class WorkflowScheduler {
         })
         .eq('id', this.dbConfig.id);
 
-      // 更新本地缓存
       this.dbConfig.last_run_at = now.toISOString();
       this.dbConfig.last_run_status = status;
 
-      // 重新计算下次执行时间
       if (this.dbConfig.is_enabled) {
         this.calculateAndSaveNextRunTime(
           this.dbConfig.cron_expression,
@@ -331,14 +373,18 @@ export class WorkflowScheduler {
         );
       }
     } catch (error) {
-      console.error('[Scheduler] 更新执行状态失败:', error);
+      console.error('[Configurable Scheduler] 更新执行状态失败:', error);
     }
   }
 
   /**
-   * 停止定时任务
+   * 停止所有定时任务
    */
   stop() {
+    if (this.builtInTask) {
+      this.builtInTask.stop();
+      this.builtInTask = null;
+    }
     if (this.scheduledTask) {
       this.scheduledTask.stop();
       this.scheduledTask = null;
@@ -347,7 +393,7 @@ export class WorkflowScheduler {
       clearInterval(this.refreshInterval);
       this.refreshInterval = null;
     }
-    console.log('[Scheduler] 定时任务已停止');
+    console.log('[Scheduler] 所有定时任务已停止');
   }
 
   /**
@@ -355,14 +401,14 @@ export class WorkflowScheduler {
    */
   async triggerManually() {
     console.log('[Scheduler] 手动触发执行');
-    await this.executeWorkflow();
+    await this.executeWorkflow('scheduled');
   }
 
   /**
    * 立即重新加载配置并重启定时任务
    */
   async reloadConfig() {
-    console.log('[Scheduler] 立即重新加载配置');
+    console.log('[Configurable Scheduler] 立即重新加载配置');
     await this.loadConfigAndSchedule();
   }
 
@@ -374,25 +420,45 @@ export class WorkflowScheduler {
   }
 
   /**
-   * 获取任务状态
+   * 获取所有任务状态
    */
   getStatus(): {
-    isRunning: boolean;
-    isEnabled: boolean;
-    cronExpression: string;
-    timezone: string;
-    nextRunAt: string | null;
-    lastRunAt: string | null;
-    lastRunStatus: string | null;
+    // 内置定时任务
+    builtIn: {
+      isRunning: boolean;
+      cronExpression: string;
+      timezone: string;
+      nextRunAt: string | null;
+      lastRunAt: string | null;
+    };
+    // 可配置定时任务
+    configurable: {
+      isRunning: boolean;
+      isEnabled: boolean;
+      cronExpression: string;
+      timezone: string;
+      nextRunAt: string | null;
+      lastRunAt: string | null;
+      lastRunStatus: string | null;
+    };
   } {
     return {
-      isRunning: this.scheduledTask !== null,
-      isEnabled: this.dbConfig?.is_enabled ?? false,
-      cronExpression: this.dbConfig?.cron_expression ?? '0 8 * * *',
-      timezone: this.dbConfig?.timezone ?? 'Asia/Shanghai',
-      nextRunAt: this.dbConfig?.next_run_at ?? null,
-      lastRunAt: this.dbConfig?.last_run_at ?? null,
-      lastRunStatus: this.dbConfig?.last_run_status ?? null,
+      builtIn: {
+        isRunning: this.builtInTask !== null,
+        cronExpression: this.builtInConfig.cronExpression,
+        timezone: this.builtInConfig.timezone,
+        nextRunAt: this.builtInConfig.nextRunAt?.toISOString() || null,
+        lastRunAt: this.builtInConfig.lastRunAt?.toISOString() || null,
+      },
+      configurable: {
+        isRunning: this.scheduledTask !== null,
+        isEnabled: this.dbConfig?.is_enabled ?? false,
+        cronExpression: this.dbConfig?.cron_expression ?? '0 8 * * *',
+        timezone: this.dbConfig?.timezone ?? 'Asia/Shanghai',
+        nextRunAt: this.dbConfig?.next_run_at ?? null,
+        lastRunAt: this.dbConfig?.last_run_at ?? null,
+        lastRunStatus: this.dbConfig?.last_run_status ?? null,
+      },
     };
   }
 }
