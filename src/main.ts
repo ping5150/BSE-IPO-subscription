@@ -306,14 +306,13 @@ export function initApp(): void {
     if (stocks.length > 0) {
       stockList.innerHTML = stocks.map((stock, index) => {
         const isExpired = isSubscriptionExpired(stock.date);
-        const cardBgClass = isExpired ? 'bg-gray-100' : 'bg-blue-50';
         const textColorClass = isExpired ? 'text-gray-500' : 'text-gray-800';
         const subTextColorClass = isExpired ? 'text-gray-400' : 'text-gray-500';
-        const borderClass = isExpired ? 'border-gray-200' : 'border-blue-100';
-        const introBgClass = isExpired ? 'bg-gray-200/50' : 'bg-white/70';
+        const borderClass = isExpired ? 'border-blue-200' : 'border-blue-100';
+        const introBgClass = isExpired ? 'bg-white/50' : 'bg-white/70';
         
         return `
-        <div class="${cardBgClass} rounded-xl p-3 mb-3 last:mb-0 ${isExpired ? 'opacity-60' : ''}">
+        <div class="bg-blue-50 rounded-xl p-3 mb-3 last:mb-0 ${isExpired ? 'opacity-60' : ''}">
           <div class="flex items-center mb-2">
             <span class="inline-block bg-blue-500 text-white text-xs px-2 py-0.5 rounded font-medium">${stock.weekday}</span>
             <span class="ml-2 font-semibold ${textColorClass} text-sm">${stock.name}</span>
