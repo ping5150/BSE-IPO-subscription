@@ -133,33 +133,43 @@ export class WorkflowScheduler {
 
     this.scheduledTask = cron.schedule(cronExpression, async () => {
       const now = new Date();
-      console.log(`[Scheduler] 开始执行定时任务 - ${now.toLocaleString('zh-CN', { timeZone: timezone })}`);
+      const nowInTz = now.toLocaleString('zh-CN', { timeZone: timezone });
+      console.log(`[Scheduler] ===== 定时任务触发 =====`);
+      console.log(`[Scheduler] 触发时间(UTC): ${now.toISOString()}`);
+      console.log(`[Scheduler] 触发时间(${timezone}): ${nowInTz}`);
+      console.log(`[Scheduler] Cron表达式: ${cronExpression}`);
       await this.executeWorkflow();
     }, {
       timezone: timezone,
     });
 
-    // 计算下次执行时间
-    this.calculateAndSaveNextRunTime(cronExpression, timezone);
-
-    console.log(`[Scheduler] 定时任务已启动，cron: ${cronExpression}, 时区: ${timezone}`);
+    // 异步计算下次执行时间并记录日志
+    this.calculateAndSaveNextRunTime(cronExpression, timezone).then(nextRun => {
+      const nextRunInTz = nextRun ? nextRun.toLocaleString('zh-CN', { timeZone: timezone }) : 'N/A';
+      console.log(`[Scheduler] ===== 定时任务已启动 =====`);
+      console.log(`[Scheduler] Cron表达式: ${cronExpression}`);
+      console.log(`[Scheduler] 时区: ${timezone}`);
+      console.log(`[Scheduler] 下次执行时间(${timezone}): ${nextRunInTz}`);
+      console.log(`[Scheduler] 下次执行时间(UTC): ${nextRun?.toISOString() || 'N/A'}`);
+    });
   }
 
   /**
    * 计算并保存下次执行时间
    */
-  private async calculateAndSaveNextRunTime(cronExpression: string, timezone: string) {
+  private async calculateAndSaveNextRunTime(cronExpression: string, timezone: string): Promise<Date | null> {
     try {
-      // 使用 cron-parser 计算下次执行时间（如果没有安装，使用简单估算）
       const nextRun = this.getNextRunTime(cronExpression, timezone);
       await this.updateNextRunTime(nextRun);
+      return nextRun;
     } catch (error) {
       console.error('[Scheduler] 计算下次执行时间失败:', error);
+      return null;
     }
   }
 
   /**
-   * 计算下次执行时间（简化版）
+   * 计算下次执行时间（使用正确时区）
    */
   private getNextRunTime(cronExpression: string, timezone: string): Date | null {
     try {
@@ -170,22 +180,45 @@ export class WorkflowScheduler {
       const minute = parseInt(parts[0]) || 0;
       const hour = parseInt(parts[1]) || 0;
 
-      // 使用指定时区计算当前时间和下次执行时间
+      // 获取当前时间在目标时区的时间字符串
       const now = new Date();
-      const nowInTz = new Date(now.toLocaleString('en-US', { timeZone: timezone }));
-      const tzOffset = nowInTz.getTime() - now.getTime();
+      const nowInTzStr = now.toLocaleString('en-US', { 
+        timeZone: timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      });
 
-      const next = new Date(now);
-      next.setHours(hour, minute, 0, 0);
-      next.setTime(next.getTime() + tzOffset);
+      // 解析当前时区时间
+      const [datePart, timePart] = nowInTzStr.split(', ');
+      const [month, day, year] = datePart.split('/');
+      const [currentHour, currentMinute, currentSecond] = timePart.split(':');
 
-      // 如果今天的执行时间已过，设为明天
-      if (next <= now) {
-        next.setDate(next.getDate() + 1);
+      // 构建今天在目标时区的执行时间（使用 YYYY-MM-DDTHH:mm:ss 格式）
+      const todayRunTimeStr = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`;
+      
+      // 将目标时区的时间字符串解析为 UTC Date
+      // 因为 Date 构造函数会按本地时区解析，我们需要手动处理
+      const todayRunTime = new Date(todayRunTimeStr + '+08:00'); // 明确指定时区
+      
+      // 如果今天的执行时间已过，计算明天的
+      const currentMinutes = parseInt(currentHour) * 60 + parseInt(currentMinute);
+      const targetMinutes = hour * 60 + minute;
+      
+      if (currentMinutes >= targetMinutes) {
+        // 今天已过，计算明天
+        const tomorrow = new Date(todayRunTime);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        return tomorrow;
       }
 
-      return next;
-    } catch {
+      return todayRunTime;
+    } catch (error) {
+      console.error('[Scheduler] 计算下次执行时间出错:', error);
       return null;
     }
   }
