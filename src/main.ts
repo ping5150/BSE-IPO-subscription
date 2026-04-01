@@ -307,7 +307,6 @@ export function initApp(): void {
       stockList.innerHTML = stocks.map((stock, index) => {
         const isExpired = isSubscriptionExpired(stock.date);
         const cardBgClass = isExpired ? 'bg-gray-100' : 'bg-blue-50';
-        const badgeBgClass = isExpired ? 'bg-gray-400' : 'bg-blue-500';
         const textColorClass = isExpired ? 'text-gray-500' : 'text-gray-800';
         const subTextColorClass = isExpired ? 'text-gray-400' : 'text-gray-500';
         const borderClass = isExpired ? 'border-gray-200' : 'border-blue-100';
@@ -316,9 +315,9 @@ export function initApp(): void {
         return `
         <div class="${cardBgClass} rounded-xl p-3 mb-3 last:mb-0 ${isExpired ? 'opacity-60' : ''}">
           <div class="flex items-center mb-2">
-            <span class="inline-block ${badgeBgClass} text-white text-xs px-2 py-0.5 rounded font-medium">${stock.weekday}</span>
+            <span class="inline-block bg-blue-500 text-white text-xs px-2 py-0.5 rounded font-medium">${stock.weekday}</span>
             <span class="ml-2 font-semibold ${textColorClass} text-sm">${stock.name}</span>
-            ${isExpired ? '<span class="ml-2 text-xs text-gray-400">已过期</span>' : ''}
+            ${isExpired ? '<span class="ml-2 px-1.5 py-0.5 bg-gray-300 text-gray-600 text-xs rounded">已过期</span>' : ''}
           </div>
           <p class="${subTextColorClass} text-xs mb-2">${stock.code} · ${stock.date} 申购</p>
           <div class="space-y-1 text-xs mb-2">
