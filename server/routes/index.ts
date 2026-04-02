@@ -22,12 +22,28 @@ router.post('/api/data', (req, res) => {
 });
 
 // 健康检查接口
-router.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    env: process.env.COZE_PROJECT_ENV,
-    timestamp: new Date().toISOString(),
-  });
+router.get('/api/health', async (req, res) => {
+  try {
+    const client = getSupabaseClient();
+    // 尝试简单查询来验证数据库连接
+    const { error } = await client.from('workflow_configs').select('id').limit(1);
+    
+    res.json({
+      status: 'ok',
+      env: process.env.COZE_PROJECT_ENV,
+      timestamp: new Date().toISOString(),
+      database: error ? `error: ${error.message}` : 'connected',
+      supabaseUrl: process.env.COZE_SUPABASE_URL ? 'configured' : 'missing',
+    });
+  } catch (error) {
+    res.json({
+      status: 'error',
+      env: process.env.COZE_PROJECT_ENV,
+      timestamp: new Date().toISOString(),
+      error: error instanceof Error ? error.message : 'unknown',
+      supabaseUrl: process.env.COZE_SUPABASE_URL ? 'configured' : 'missing',
+    });
+  }
 });
 
 // ==================== 工作流配置管理 ====================
@@ -346,7 +362,7 @@ router.post('/api/workflow/run', async (req, res) => {
     // 创建初始日志记录（状态为 running）
     const inputParams = JSON.stringify({ current_date, config_id });
     const client = getSupabaseClient();
-    const { data: logData } = await client
+    const { data: logData, error: logError } = await client
       .from('workflow_logs')
       .insert({
         input_date: current_date,
@@ -358,10 +374,21 @@ router.post('/api/workflow/run', async (req, res) => {
       .select()
       .single();
     
+    if (logError) {
+      console.error('[Workflow Run] 创建日志失败:', logError);
+      console.error('[Workflow Run] 错误详情:', JSON.stringify(logError, null, 2));
+      return res.status(500).json({ 
+        error: '创建执行日志失败', 
+        detail: logError.message || '数据库操作失败',
+        code: logError.code 
+      });
+    }
+    
     logId = logData?.id;
 
     if (!logId) {
-      return res.status(500).json({ error: '创建执行日志失败' });
+      console.error('[Workflow Run] 日志ID为空，logData:', logData);
+      return res.status(500).json({ error: '创建执行日志失败：无法获取日志ID' });
     }
 
     // 立即返回，告诉前端任务已创建
