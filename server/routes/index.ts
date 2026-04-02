@@ -239,66 +239,81 @@ router.post('/api/workflow/run', async (req, res) => {
     if (webhookUrl) {
       console.log(`[Workflow] Calling webhook ${webhookUrl} with date: ${current_date}`);
       
-      const response = await fetch(webhookUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          query: '',
-          current_date: current_date,
-        }),
-      });
+      // 设置 5 分钟超时（工作流执行通常需要 4-5 分钟）
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5 * 60 * 1000);
+      
+      try {
+        const response = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify({
+            query: '',
+            current_date: current_date,
+          }),
+          signal: controller.signal,
+        });
 
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`工作流Webhook调用失败: ${response.status} ${response.statusText} - ${errorText}`);
-      }
+        clearTimeout(timeoutId);
 
-      const result = await response.json();
-      console.log('[Workflow] Webhook response received:', JSON.stringify(result, null, 2));
-
-      // 自动保存结果到数据库
-      const markdownContent = result.data?.markdown_content || result.markdown_content;
-      if (markdownContent) {
-        try {
-          const client = getSupabaseClient();
-          await client
-            .from('announcements')
-            .insert({
-              content: markdownContent,
-              markdown_content: markdownContent,
-              current_date: current_date,
-            });
-          console.log('[Workflow] Result saved to database');
-        } catch (saveError) {
-          console.error('[Workflow] Failed to save result:', saveError);
+        if (!response.ok) {
+          const errorText = await response.text();
+          throw new Error(`工作流Webhook调用失败: ${response.status} ${response.statusText} - ${errorText}`);
         }
-      }
 
-      // 更新日志记录为成功
-      const executionTimeMs = Date.now() - startTime;
-      if (logId) {
-        try {
-          const client = getSupabaseClient();
-          await client
-            .from('workflow_logs')
-            .update({
-              status: 'success',
-              output_data: JSON.stringify(result.data || result),
-              execution_time_ms: executionTimeMs,
-            })
-            .eq('id', logId);
-        } catch (error) {
-          console.error('[Workflow Log] Failed to update log:', error);
+        const result = await response.json();
+        console.log('[Workflow] Webhook response received:', JSON.stringify(result, null, 2));
+
+        // 自动保存结果到数据库
+        const markdownContent = result.data?.markdown_content || result.markdown_content;
+        if (markdownContent) {
+          try {
+            const client = getSupabaseClient();
+            await client
+              .from('announcements')
+              .insert({
+                content: markdownContent,
+                markdown_content: markdownContent,
+                current_date: current_date,
+              });
+            console.log('[Workflow] Result saved to database');
+          } catch (saveError) {
+            console.error('[Workflow] Failed to save result:', saveError);
+          }
         }
-      }
 
-      return res.json({
-        success: true,
-        data: result.data || result,
-      });
+        // 更新日志记录为成功
+        const executionTimeMs = Date.now() - startTime;
+        if (logId) {
+          try {
+            const client = getSupabaseClient();
+            await client
+              .from('workflow_logs')
+              .update({
+                status: 'success',
+                output_data: JSON.stringify(result.data || result),
+                execution_time_ms: executionTimeMs,
+              })
+              .eq('id', logId);
+          } catch (error) {
+            console.error('[Workflow Log] Failed to update log:', error);
+          }
+        }
+
+        return res.json({
+          success: true,
+          data: result.data || result,
+        });
+      } catch (fetchError) {
+        clearTimeout(timeoutId);
+        if (fetchError instanceof Error && fetchError.name === 'AbortError') {
+          throw new Error('工作流执行超时（超过5分钟），请检查工作流是否正常运行');
+        }
+        throw fetchError;
+      }
     }
 
     // 传统方式：使用workflow_id
