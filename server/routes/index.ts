@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { getSupabaseClient } from '../src/storage/database/supabase-client';
+import { formatBeijingTime, formatBeijingTimeShort } from '../utils/formatTime';
 
 const router = Router();
 
@@ -498,7 +499,13 @@ router.get('/api/workflow/logs', async (req, res) => {
       return res.status(500).json({ error: '获取日志失败' });
     }
 
-    res.json({ success: true, data });
+    // 添加格式化后的北京时间
+    const formattedData = data?.map(log => ({
+      ...log,
+      created_at_formatted: formatBeijingTime(log.created_at),
+    }));
+
+    res.json({ success: true, data: formattedData });
   } catch (error) {
     console.error('[Workflow Logs] Error:', error);
     res.status(500).json({ error: error instanceof Error ? error.message : '获取日志失败' });
@@ -522,7 +529,13 @@ router.get('/api/workflow/logs/:id', async (req, res) => {
       return res.status(404).json({ error: '日志不存在' });
     }
 
-    res.json({ success: true, data });
+    // 添加格式化后的北京时间
+    const formattedData = {
+      ...data,
+      created_at_formatted: formatBeijingTime(data.created_at),
+    };
+
+    res.json({ success: true, data: formattedData });
   } catch (error) {
     console.error('[Workflow Log] Error:', error);
     res.status(500).json({ error: error instanceof Error ? error.message : '获取日志失败' });
@@ -588,11 +601,20 @@ router.get('/api/scheduler/config', async (req, res) => {
         last_run_at: null,
         next_run_at: null,
         last_run_status: null,
+        last_run_at_formatted: null,
+        next_run_at_formatted: null,
       };
       return res.json({ success: true, data: defaultConfig });
     }
 
-    res.json({ success: true, data });
+    // 添加格式化后的北京时间
+    const formattedData = {
+      ...data,
+      last_run_at_formatted: formatBeijingTimeShort(data.last_run_at),
+      next_run_at_formatted: formatBeijingTimeShort(data.next_run_at),
+    };
+
+    res.json({ success: true, data: formattedData });
   } catch (error) {
     console.error('[Scheduler Config] Error:', error);
     res.status(500).json({ error: error instanceof Error ? error.message : '获取定时任务配置失败' });

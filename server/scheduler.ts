@@ -1,5 +1,6 @@
 import cron, { type ScheduledTask } from 'node-cron';
 import { getSupabaseClient } from './src/storage/database/supabase-client';
+import { formatBeijingTimeShort } from './utils/formatTime';
 
 interface SchedulerConfig {
   workflowUrl: string;
@@ -430,6 +431,8 @@ export class WorkflowScheduler {
       timezone: string;
       nextRunAt: string | null;
       lastRunAt: string | null;
+      nextRunAtFormatted: string | null;
+      lastRunAtFormatted: string | null;
     };
     // 可配置定时任务
     configurable: {
@@ -440,6 +443,8 @@ export class WorkflowScheduler {
       nextRunAt: string | null;
       lastRunAt: string | null;
       lastRunStatus: string | null;
+      nextRunAtFormatted: string | null;
+      lastRunAtFormatted: string | null;
     };
   } {
     return {
@@ -449,6 +454,8 @@ export class WorkflowScheduler {
         timezone: this.builtInConfig.timezone,
         nextRunAt: this.builtInConfig.nextRunAt?.toISOString() || null,
         lastRunAt: this.builtInConfig.lastRunAt?.toISOString() || null,
+        nextRunAtFormatted: formatBeijingTimeShort(this.builtInConfig.nextRunAt),
+        lastRunAtFormatted: formatBeijingTimeShort(this.builtInConfig.lastRunAt),
       },
       configurable: {
         isRunning: this.scheduledTask !== null,
@@ -458,6 +465,8 @@ export class WorkflowScheduler {
         nextRunAt: this.dbConfig?.next_run_at ?? null,
         lastRunAt: this.dbConfig?.last_run_at ?? null,
         lastRunStatus: this.dbConfig?.last_run_status ?? null,
+        nextRunAtFormatted: formatBeijingTimeShort(this.dbConfig?.next_run_at ?? null),
+        lastRunAtFormatted: formatBeijingTimeShort(this.dbConfig?.last_run_at ?? null),
       },
     };
   }

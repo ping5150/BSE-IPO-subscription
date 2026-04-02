@@ -543,7 +543,7 @@ export function initAdmin(): void {
               </span>
             </div>
             <div class="text-xs text-gray-500">
-              ${new Date(log.created_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}
+              ${log.created_at_formatted || '未知时间'}
             </div>
           </div>
           
@@ -912,10 +912,10 @@ export function initAdmin(): void {
             : 'w-3 h-3 rounded-full bg-gray-400 mr-2';
         }
         if (builtInLastRunEl) {
-          builtInLastRunEl.textContent = builtIn.lastRunAt ? formatDateTime(builtIn.lastRunAt) : '从未执行';
+          builtInLastRunEl.textContent = builtIn.lastRunAtFormatted || '从未执行';
         }
         if (builtInNextRunEl) {
-          builtInNextRunEl.textContent = builtIn.nextRunAt ? formatDateTime(builtIn.nextRunAt) : '-';
+          builtInNextRunEl.textContent = builtIn.nextRunAtFormatted || '-';
         }
         
         // 更新可配置定时任务状态
@@ -923,8 +923,8 @@ export function initAdmin(): void {
           schedulerToggle.checked = configurable.isEnabled;
           updateSchedulerStatus(configurable.isEnabled);
           
-          if (configurable.last_run_at) {
-            lastRunTimeEl.textContent = formatDateTime(configurable.last_run_at);
+          if (configurable.lastRunAtFormatted) {
+            lastRunTimeEl.textContent = configurable.lastRunAtFormatted;
           }
           if (configurable.last_run_status) {
             const statusColor = configurable.last_run_status === 'success' ? 'text-green-600' :
@@ -933,8 +933,8 @@ export function initAdmin(): void {
                               configurable.last_run_status === 'failed' ? '执行失败' : '未知';
             lastRunStatusEl.innerHTML = `<span class="${statusColor}">${statusText}</span>`;
           }
-          if (configurable.next_run_at) {
-            nextRunTimeEl.textContent = formatDateTime(configurable.next_run_at);
+          if (configurable.nextRunAtFormatted) {
+            nextRunTimeEl.textContent = configurable.nextRunAtFormatted;
           }
         }
       }
@@ -975,8 +975,8 @@ export function initAdmin(): void {
         
         updateSchedulerStatus(config.is_enabled);
         
-        if (config.last_run_at) {
-          lastRunTimeEl.textContent = formatDateTime(config.last_run_at);
+        if (config.last_run_at_formatted) {
+          lastRunTimeEl.textContent = config.last_run_at_formatted;
         }
         if (config.last_run_status) {
           const statusColor = config.last_run_status === 'success' ? 'text-green-600' :
@@ -985,8 +985,8 @@ export function initAdmin(): void {
                             config.last_run_status === 'failed' ? '执行失败' : '未知';
           lastRunStatusEl.innerHTML = `<span class="${statusColor}">${statusText}</span>`;
         }
-        if (config.next_run_at) {
-          nextRunTimeEl.textContent = formatDateTime(config.next_run_at);
+        if (config.next_run_at_formatted) {
+          nextRunTimeEl.textContent = config.next_run_at_formatted;
         }
       }
     } catch (error) {
@@ -1004,23 +1004,6 @@ export function initAdmin(): void {
       schedulerIndicator.className = 'w-3 h-3 rounded-full bg-gray-400 mr-2';
       schedulerStatusText.textContent = '已禁用';
       schedulerStatusText.className = 'text-sm text-gray-500';
-    }
-  }
-
-  // 格式化日期时间
-  function formatDateTime(isoString: string): string {
-    try {
-      const date = new Date(isoString);
-      return date.toLocaleString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: 'Asia/Shanghai'
-      });
-    } catch {
-      return '-';
     }
   }
 
