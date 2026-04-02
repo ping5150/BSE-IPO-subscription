@@ -543,7 +543,7 @@ export function initAdmin(): void {
               </span>
             </div>
             <div class="text-xs text-gray-500">
-              ${new Date(log.created_at).toLocaleString('zh-CN')}
+              ${new Date(log.created_at).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' })}
             </div>
           </div>
           
