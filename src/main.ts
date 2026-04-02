@@ -424,9 +424,9 @@ export function initApp(): void {
         return;
       }
 
-      showStatus('正在调用智能体，查询最新打新数据，稍等大约5分钟...', 'info');
+      showStatus('正在启动工作流...', 'info');
 
-      // 调用工作流API
+      // 调用工作流API（异步模式）
       const response = await fetch('/api/workflow/run', {
         method: 'POST',
         headers: {
@@ -435,18 +435,90 @@ export function initApp(): void {
         body: JSON.stringify({
           current_date: currentDate,
           config_id: configId,
-          execution_type: 'manual', // 标记为手动执行
+          execution_type: 'manual',
         }),
       });
 
       const result = await response.json();
 
-
       if (!response.ok) {
         throw new Error(result.error || '工作流调用失败');
       }
 
-      // 提取markdown_content
+      // 异步模式：开始轮询状态
+      if (result.async && result.logId) {
+        const logId = result.logId;
+        showStatus('工作流已启动，正在执行中（约需4-5分钟）...', 'info');
+        
+        // 轮询查询状态，每5秒查询一次
+        const pollInterval = 5000;
+        const maxAttempts = 120; // 最多轮询120次（10分钟）
+        let attempts = 0;
+
+        const pollStatus = async (): Promise<void> => {
+          attempts++;
+          
+          try {
+            const statusResponse = await fetch(`/api/workflow/status/${logId}`);
+            const statusResult = await statusResponse.json();
+
+            if (!statusResult.success) {
+              throw new Error('查询状态失败');
+            }
+
+            const { status, errorMessage, outputData } = statusResult.data;
+
+            if (status === 'success') {
+              // 执行成功
+              const markdownContent = outputData?.markdown_content;
+              if (markdownContent) {
+                renderAnnouncement(markdownContent);
+                showStatus('更新成功！', 'success');
+              } else {
+                stockList.innerHTML = `
+                  <div class="bg-gray-50 rounded-xl p-3">
+                    <pre class="text-xs text-gray-700 whitespace-pre-wrap">${JSON.stringify(outputData, null, 2)}</pre>
+                  </div>
+                `;
+                showStatus('工作流执行成功，但未找到公告内容', 'success');
+              }
+              updateBtn.disabled = false;
+              updateBtnText.textContent = '更新';
+              return;
+            }
+
+            if (status === 'failed') {
+              throw new Error(errorMessage || '工作流执行失败');
+            }
+
+            // 仍在执行中
+            if (attempts < maxAttempts) {
+              const elapsedMinutes = Math.floor((attempts * pollInterval) / 60000);
+              const elapsedSeconds = Math.floor(((attempts * pollInterval) % 60000) / 1000);
+              showStatus(`执行中... 已等待 ${elapsedMinutes}分${elapsedSeconds}秒`, 'info');
+              setTimeout(pollStatus, pollInterval);
+            } else {
+              throw new Error('轮询超时（超过10分钟），请检查日志');
+            }
+          } catch (error) {
+            const errorMsg = error instanceof Error ? error.message : '查询状态失败';
+            showStatus(`错误: ${errorMsg}`, 'error');
+            stockList.innerHTML = `
+              <div class="text-center text-red-400 py-6 text-xs">
+                <p>${errorMsg}</p>
+              </div>
+            `;
+            updateBtn.disabled = false;
+            updateBtnText.textContent = '更新';
+          }
+        };
+
+        // 开始轮询
+        setTimeout(pollStatus, pollInterval);
+        return;
+      }
+
+      // 兼容旧的同步模式（如果服务器返回了数据）
       const markdownContent = result.data?.markdown_content;
       
       if (markdownContent) {
@@ -470,8 +542,9 @@ export function initApp(): void {
         </div>
       `;
     } finally {
-      updateBtn.disabled = false;
-      updateBtnText.textContent = '更新';
+      // 注意：异步模式下不在 finally 中启用按钮，而是在轮询结束后处理
+      // updateBtn.disabled = false;
+      // updateBtnText.textContent = '更新';
     }
   });
 
