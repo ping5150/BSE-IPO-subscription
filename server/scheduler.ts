@@ -1,6 +1,6 @@
 import cron, { type ScheduledTask } from 'node-cron';
 import { getSupabaseClient } from './src/storage/database/supabase-client';
-import { formatBeijingTimeShort } from './utils/formatTime';
+import { formatBeijingTimeShort, getCurrentBeijingDate } from './utils/formatTime';
 
 interface SchedulerConfig {
   workflowUrl: string;
@@ -305,11 +305,12 @@ export class WorkflowScheduler {
         return;
       }
 
-      const today = new Date();
-      const currentDate = today.toISOString().split('T')[0];
+      // 使用服务器端北京时间获取当前日期
+      const currentDate = getCurrentBeijingDate();
       const logPrefix = executionType === 'built-in' ? '[BuiltIn Scheduler]' : '[Configurable Scheduler]';
       console.log(`${logPrefix} 执行日期: ${currentDate}`);
 
+      // 调用异步工作流接口
       const response = await fetch(`${this.config?.workflowUrl || `http://localhost:5000`}/api/workflow/run`, {
         method: 'POST',
         headers: {
@@ -325,17 +326,25 @@ export class WorkflowScheduler {
       });
 
       const result = await response.json();
-      const executionTimeMs = Date.now() - startTime;
 
-      if (result.success) {
+      if (result.success && result.async) {
+        // 异步模式：工作流已启动，等待执行完成
+        console.log(`${logPrefix} 工作流已异步启动，logId: ${result.logId}`);
+        
+        // 异步模式下，标记为成功（工作流正在后台执行）
+        if (executionType === 'scheduled' && this.dbConfig) {
+          await this.updateRunStatus('success', Date.now() - startTime);
+        }
+      } else if (result.success) {
         console.log(`${logPrefix} 工作流执行成功`);
+        if (executionType === 'scheduled' && this.dbConfig) {
+          await this.updateRunStatus('success', Date.now() - startTime);
+        }
       } else {
-        console.error(`${logPrefix} 工作流执行失败:`, result.error);
-      }
-
-      // 只更新可配置定时任务的状态到数据库
-      if (executionType === 'scheduled' && this.dbConfig) {
-        await this.updateRunStatus(result.success ? 'success' : 'failed', executionTimeMs);
+        console.error(`${logPrefix} 工作流启动失败:`, result.error);
+        if (executionType === 'scheduled' && this.dbConfig) {
+          await this.updateRunStatus('failed', Date.now() - startTime);
+        }
       }
     } catch (error) {
       const executionTimeMs = Date.now() - startTime;
