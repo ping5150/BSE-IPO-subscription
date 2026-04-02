@@ -362,11 +362,19 @@ router.post('/api/workflow/run', async (req, res) => {
     // 创建初始日志记录（状态为 running）
     const inputParams = JSON.stringify({ current_date, config_id });
     const client = getSupabaseClient();
+    
+    // 确保 config_id 是整数或 null
+    const configIdValue = config_id 
+      ? (typeof config_id === 'number' ? config_id : parseInt(config_id as string))
+      : null;
+    
+    console.log('[Workflow Run] 创建日志, input_date:', current_date, ', config_id:', configIdValue);
+    
     const { data: logData, error: logError } = await client
       .from('workflow_logs')
       .insert({
         input_date: current_date,
-        input_config_id: config_id ? parseInt(config_id) : null,
+        input_config_id: configIdValue,
         execution_type: execution_type,
         status: 'running',
         input_params: inputParams,
