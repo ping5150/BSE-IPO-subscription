@@ -68,37 +68,24 @@ async function startServer(): Promise<Server> {
  * 初始化定时任务调度器
  */
 async function initScheduler() {
-  console.log('[Scheduler] ===== 开始初始化定时任务 =====');
-  console.log('[Scheduler] 当前环境:', process.env.COZE_PROJECT_ENV);
-  
   try {
-    console.log('[Scheduler] 正在连接数据库...');
     const client = getSupabaseClient();
-    
-    console.log('[Scheduler] 正在查询工作流配置...');
     const { data: configs, error } = await client
       .from('workflow_configs')
       .select('*')
       .eq('is_active', true)
       .limit(1);
 
-    if (error) {
-      console.error('[Scheduler] 查询配置失败:', error);
-      return;
-    }
-
-    if (!configs || configs.length === 0) {
+    if (error || !configs || configs.length === 0) {
       console.log('[Scheduler] 未找到有效的工作流配置，跳过定时任务初始化');
       return;
     }
 
-    console.log('[Scheduler] 找到工作流配置, id:', configs[0].id);
     const config = configs[0];
     const baseUrl = process.env.COZE_PROJECT_DOMAIN_DEFAULT 
       ? `https://${process.env.COZE_PROJECT_DOMAIN_DEFAULT.replace('https://', '').replace('http://', '')}`
       : `http://localhost:${port}`;
 
-    console.log('[Scheduler] 初始化调度器, workflowUrl:', baseUrl);
     workflowScheduler.init({
       workflowUrl: baseUrl,
       apiKey: config.api_key,
@@ -106,10 +93,9 @@ async function initScheduler() {
       workflowId: config.workflow_id || undefined,
     });
 
-    console.log('[Scheduler] ===== 定时任务初始化成功 =====');
+    console.log('[Scheduler] 定时任务初始化成功');
   } catch (error) {
     console.error('[Scheduler] 初始化失败:', error);
-    console.error('[Scheduler] 错误堆栈:', error instanceof Error ? error.stack : 'Unknown error');
   }
 }
 
