@@ -66,11 +66,18 @@ export class WorkflowScheduler {
    * 启动内置定时任务（每天6点）
    */
   private startBuiltInTask() {
+    console.log('[BuiltIn Scheduler] ===== 开始启动内置定时任务 =====');
     const { cronExpression, timezone } = this.builtInConfig;
+    
+    console.log('[BuiltIn Scheduler] Cron 表达式:', cronExpression);
+    console.log('[BuiltIn Scheduler] 时区:', timezone);
     
     // 计算下次执行时间
     this.builtInConfig.nextRunAt = this.getNextRunTime(cronExpression, timezone);
+    const nextRunInTz = this.builtInConfig.nextRunAt?.toLocaleString('zh-CN', { timeZone: timezone });
+    console.log('[BuiltIn Scheduler] 计算的下次执行时间:', nextRunInTz);
     
+    console.log('[BuiltIn Scheduler] 正在创建 cron 任务...');
     this.builtInTask = cron.schedule(cronExpression, async () => {
       const now = new Date();
       const nowInTz = now.toLocaleString('zh-CN', { timeZone: timezone });
@@ -82,13 +89,13 @@ export class WorkflowScheduler {
       
       // 更新下次执行时间
       this.builtInConfig.nextRunAt = this.getNextRunTime(cronExpression, timezone);
-      const nextRunInTz = this.builtInConfig.nextRunAt?.toLocaleString('zh-CN', { timeZone: timezone });
-      console.log(`[BuiltIn Scheduler] 下次执行时间: ${nextRunInTz}`);
+      const nextRunInTz2 = this.builtInConfig.nextRunAt?.toLocaleString('zh-CN', { timeZone: timezone });
+      console.log(`[BuiltIn Scheduler] 下次执行时间: ${nextRunInTz2}`);
     }, {
       timezone: timezone,
     });
 
-    const nextRunInTz = this.builtInConfig.nextRunAt?.toLocaleString('zh-CN', { timeZone: timezone });
+    console.log('[BuiltIn Scheduler] Cron 任务创建完成');
     console.log(`[BuiltIn Scheduler] ===== 内置定时任务已启动 =====`);
     console.log(`[BuiltIn Scheduler] Cron: ${cronExpression}`);
     console.log(`[BuiltIn Scheduler] 时区: ${timezone}`);

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { getSupabaseClient } from '../src/storage/database/supabase-client';
 import { formatBeijingTime, formatBeijingTimeShort } from '../utils/formatTime';
+import { workflowScheduler } from '../scheduler';
 
 const router = Router();
 
@@ -42,6 +43,23 @@ router.get('/api/health', async (req, res) => {
       timestamp: new Date().toISOString(),
       error: error instanceof Error ? error.message : 'unknown',
       supabaseUrl: process.env.COZE_SUPABASE_URL ? 'configured' : 'missing',
+    });
+  }
+});
+
+// 定时任务状态接口
+router.get('/api/scheduler/status', (req, res) => {
+  try {
+    const status = workflowScheduler.getStatus();
+    res.json({
+      success: true,
+      status,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error instanceof Error ? error.message : 'unknown',
     });
   }
 });
@@ -645,7 +663,6 @@ router.post('/api/workflow/logs', async (req, res) => {
 // ==================== 定时任务配置管理 ====================
 
 import cron from 'node-cron';
-import { workflowScheduler } from '../scheduler';
 
 // 获取定时任务配置
 router.get('/api/scheduler/config', async (req, res) => {
