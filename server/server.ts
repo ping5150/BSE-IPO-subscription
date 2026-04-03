@@ -86,7 +86,7 @@ async function initScheduler() {
       ? `https://${process.env.COZE_PROJECT_DOMAIN_DEFAULT.replace('https://', '').replace('http://', '')}`
       : `http://localhost:${port}`;
 
-    workflowScheduler.init({
+    await workflowScheduler.init({
       workflowUrl: baseUrl,
       apiKey: config.api_key,
       webhookUrl: config.webhook_url || undefined,

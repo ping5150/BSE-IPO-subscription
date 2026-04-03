@@ -22,6 +22,14 @@ interface SchedulerDBConfig {
   updated_at: string;
 }
 
+interface BuiltinSchedulerState {
+  id: number;
+  last_run_at: string | null;
+  last_run_date: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 /**
  * 定时任务调度器
  * 包含：
@@ -37,6 +45,7 @@ export class WorkflowScheduler {
     lastRunAt: null as Date | null,
     nextRunAt: null as Date | null,
   };
+  private builtInState: BuiltinSchedulerState | null = null;
 
   // 可配置定时任务
   private scheduledTask: ScheduledTask | null = null;
@@ -47,14 +56,14 @@ export class WorkflowScheduler {
   /**
    * 初始化定时任务
    */
-  init(config: SchedulerConfig) {
+  async init(config: SchedulerConfig) {
     this.config = config;
     
-    // 启动内置定时任务（每天6点）
-    this.startBuiltInTask();
+    // 加载内置任务状态并启动
+    await this.loadBuiltInStateAndStart();
     
     // 加载并启动可配置定时任务
-    this.loadConfigAndSchedule();
+    await this.loadConfigAndSchedule();
     
     // 每5分钟检查一次配置是否更新
     this.refreshInterval = setInterval(() => {
@@ -63,13 +72,46 @@ export class WorkflowScheduler {
   }
 
   /**
+   * 加载内置任务状态并启动
+   */
+  private async loadBuiltInStateAndStart() {
+    try {
+      const client = getSupabaseClient();
+      const { data, error } = await client
+        .from('builtin_scheduler_state')
+        .select('*')
+        .eq('id', 1)
+        .single();
+
+      if (error) {
+        console.error('[BuiltIn Scheduler] 加载状态失败:', error);
+      } else {
+        this.builtInState = data as BuiltinSchedulerState;
+        if (this.builtInState?.last_run_at) {
+          this.builtInConfig.lastRunAt = new Date(this.builtInState.last_run_at);
+        }
+        console.log('[BuiltIn Scheduler] 已从数据库加载上次执行时间:', 
+          this.builtInState?.last_run_date || '无记录');
+      }
+    } catch (error) {
+      console.error('[BuiltIn Scheduler] 加载状态出错:', error);
+    }
+
+    // 启动定时任务
+    await this.startBuiltInTask();
+  }
+
+  /**
    * 启动内置定时任务（每天6点）
    */
-  private startBuiltInTask() {
+  private async startBuiltInTask() {
     const { cronExpression, timezone } = this.builtInConfig;
     
     // 计算下次执行时间
     this.builtInConfig.nextRunAt = this.getNextRunTime(cronExpression, timezone);
+    
+    // 检查是否需要在启动时立即执行
+    await this.checkAndExecuteOnStartup();
     
     this.builtInTask = cron.schedule(cronExpression, async () => {
       const now = new Date();
@@ -77,13 +119,7 @@ export class WorkflowScheduler {
       console.log(`[BuiltIn Scheduler] ===== 内置定时任务触发 =====`);
       console.log(`[BuiltIn Scheduler] 触发时间(${timezone}): ${nowInTz}`);
       
-      this.builtInConfig.lastRunAt = now;
-      await this.executeWorkflow('built-in');
-      
-      // 更新下次执行时间
-      this.builtInConfig.nextRunAt = this.getNextRunTime(cronExpression, timezone);
-      const nextRunInTz = this.builtInConfig.nextRunAt?.toLocaleString('zh-CN', { timeZone: timezone });
-      console.log(`[BuiltIn Scheduler] 下次执行时间: ${nextRunInTz}`);
+      await this.executeBuiltInTask();
     }, {
       timezone: timezone,
     });
@@ -93,6 +129,89 @@ export class WorkflowScheduler {
     console.log(`[BuiltIn Scheduler] Cron: ${cronExpression}`);
     console.log(`[BuiltIn Scheduler] 时区: ${timezone}`);
     console.log(`[BuiltIn Scheduler] 下次执行: ${nextRunInTz}`);
+  }
+
+  /**
+   * 检查是否需要在启动时立即执行
+   * 条件：当前时间已过6点，且当天尚未执行
+   */
+  private async checkAndExecuteOnStartup() {
+    const timezone = this.builtInConfig.timezone;
+    const now = new Date();
+    
+    // 获取当前北京时间
+    const nowInTz = now.toLocaleString('zh-CN', { 
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+    
+    // 解析当前时间
+    const [datePart, timePart] = nowInTz.split(' ');
+    const [year, month, day] = datePart.split('/');
+    const [hour, minute] = timePart.split(':');
+    
+    const currentHour = parseInt(hour);
+    const currentMinute = parseInt(minute);
+    const todayDate = `${year}-${month}-${day}`;
+    
+    // 检查当前时间是否已过6点
+    const isPastSixAM = currentHour > 6 || (currentHour === 6 && currentMinute > 0);
+    
+    // 检查今天是否已执行
+    const lastRunDate = this.builtInState?.last_run_date;
+    const hasRunToday = lastRunDate === todayDate;
+    
+    if (isPastSixAM && !hasRunToday) {
+      console.log(`[BuiltIn Scheduler] 检测到当前时间已过6点且今天未执行，立即执行任务`);
+      console.log(`[BuiltIn Scheduler] 当前时间: ${nowInTz}, 上次执行日期: ${lastRunDate || '无'}`);
+      await this.executeBuiltInTask();
+    } else if (hasRunToday) {
+      console.log(`[BuiltIn Scheduler] 今天已执行过，无需重复执行`);
+    } else {
+      console.log(`[BuiltIn Scheduler] 当前时间未到6点，等待定时触发`);
+    }
+  }
+
+  /**
+   * 执行内置任务并更新数据库状态
+   */
+  private async executeBuiltInTask() {
+    const now = new Date();
+    const timezone = this.builtInConfig.timezone;
+    const nowInTz = now.toLocaleString('zh-CN', { timeZone: timezone });
+    
+    this.builtInConfig.lastRunAt = now;
+    
+    // 执行工作流
+    await this.executeWorkflow('built-in');
+    
+    // 更新数据库状态
+    const todayDate = getCurrentBeijingDate();
+    try {
+      const client = getSupabaseClient();
+      await client
+        .from('builtin_scheduler_state')
+        .update({
+          last_run_at: now.toISOString(),
+          last_run_date: todayDate,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', 1);
+      
+      console.log(`[BuiltIn Scheduler] 已更新数据库状态: last_run_date=${todayDate}`);
+    } catch (error) {
+      console.error('[BuiltIn Scheduler] 更新数据库状态失败:', error);
+    }
+    
+    // 更新下次执行时间
+    this.builtInConfig.nextRunAt = this.getNextRunTime(this.builtInConfig.cronExpression, timezone);
+    const nextRunInTz = this.builtInConfig.nextRunAt?.toLocaleString('zh-CN', { timeZone: timezone });
+    console.log(`[BuiltIn Scheduler] 下次执行时间: ${nextRunInTz}`);
   }
 
   /**
@@ -440,6 +559,7 @@ export class WorkflowScheduler {
       timezone: string;
       nextRunAt: string | null;
       lastRunAt: string | null;
+      lastRunDate: string | null;
       nextRunAtFormatted: string | null;
       lastRunAtFormatted: string | null;
     };
@@ -463,6 +583,7 @@ export class WorkflowScheduler {
         timezone: this.builtInConfig.timezone,
         nextRunAt: this.builtInConfig.nextRunAt?.toISOString() || null,
         lastRunAt: this.builtInConfig.lastRunAt?.toISOString() || null,
+        lastRunDate: this.builtInState?.last_run_date || null,
         nextRunAtFormatted: formatBeijingTimeShort(this.builtInConfig.nextRunAt),
         lastRunAtFormatted: formatBeijingTimeShort(this.builtInConfig.lastRunAt),
       },
