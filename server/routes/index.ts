@@ -189,6 +189,27 @@ router.delete('/api/workflow/configs/:id', async (req, res) => {
 
 // ==================== 工作流执行 ====================
 
+// 工作流调用超时时间（10分钟）
+const WORKFLOW_TIMEOUT_MS = 10 * 60 * 1000;
+
+/**
+ * 带超时的 fetch 调用
+ */
+async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs: number = WORKFLOW_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+    return response;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 /**
  * 异步执行工作流的内部函数
  */
@@ -207,7 +228,7 @@ async function executeWorkflowAsync(params: {
     if (webhookUrl) {
       console.log(`[Workflow Async] Calling webhook ${webhookUrl} with date: ${currentDate}`);
       
-      const response = await fetch(webhookUrl, {
+      const response = await fetchWithTimeout(webhookUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -237,7 +258,7 @@ async function executeWorkflowAsync(params: {
 
     console.log(`[Workflow Async] Calling workflow ${workflowId} with date: ${currentDate}`);
 
-    const response = await fetch('https://api.coze.cn/v1/workflow/run', {
+    const response = await fetchWithTimeout('https://api.coze.cn/v1/workflow/run', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

@@ -2,6 +2,27 @@ import cron, { type ScheduledTask } from 'node-cron';
 import { getSupabaseClient } from './src/storage/database/supabase-client';
 import { formatBeijingTimeShort, getCurrentBeijingDate } from './utils/formatTime';
 
+// 工作流调用超时时间（10分钟）
+const WORKFLOW_TIMEOUT_MS = 10 * 60 * 1000;
+
+/**
+ * 带超时的 fetch 调用
+ */
+async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs: number = WORKFLOW_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+    return response;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 interface SchedulerConfig {
   workflowUrl: string;
   apiKey: string;
@@ -429,8 +450,8 @@ export class WorkflowScheduler {
       const logPrefix = executionType === 'built-in' ? '[BuiltIn Scheduler]' : '[Configurable Scheduler]';
       console.log(`${logPrefix} 执行日期: ${currentDate}`);
 
-      // 调用异步工作流接口
-      const response = await fetch(`${this.config?.workflowUrl || `http://localhost:5000`}/api/workflow/run`, {
+      // 调用异步工作流接口（带超时控制）
+      const response = await fetchWithTimeout(`${this.config?.workflowUrl || `http://localhost:5000`}/api/workflow/run`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
