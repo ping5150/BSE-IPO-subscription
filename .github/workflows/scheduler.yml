@@ -1,0 +1,35 @@
+name: 北交所打新公告定时更新
+
+on:
+  # 定时触发：每天 6:00、8:30、18:00（北京时间）
+  schedule:
+    - cron: '0 22 * * *'   # 每天 06:00 UTC = 北京时间 06:00+8
+    - cron: '30 0 * * *'  # 每天 08:30 UTC = 北京时间 08:30+8
+    - cron: '0 10 * * *'  # 每天 18:00 UTC = 北京时间 18:00+8
+  # 手动触发（用于测试）
+  workflow_dispatch:
+
+jobs:
+  trigger-workflow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    
+    steps:
+      - name: 触发定时任务
+        run: |
+          echo "触发时间: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+          echo "触发北交所打新公告更新..."
+          
+          response=$(curl -s -w "\n%{http_code}" https://pwv4g2rvxx.coze.site/api/external/trigger)
+          http_code=$(echo "$response" | tail -1)
+          body=$(echo "$response" | head -n -1)
+          
+          echo "HTTP 状态码: $http_code"
+          echo "响应内容: $body"
+          
+          if [ "$http_code" = "200" ]; then
+            echo "触发成功！"
+          else
+            echo "触发失败，请检查接口状态"
+            exit 1
+          fi
