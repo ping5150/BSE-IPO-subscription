@@ -238,8 +238,8 @@ export class WorkflowScheduler {
       console.error('[BuiltIn Scheduler] 更新数据库状态失败:', error);
     }
     
-    // 更新下次执行时间
-    this.builtInConfig.nextRunAt = this.getNextRunTime(this.builtInConfig.cronExpression, timezone);
+    // 更新下次执行时间（使用第一个时间点）
+    this.builtInConfig.nextRunAt = this.getNextRunTime(this.builtInSchedules[0].cron, timezone);
     const nextRunInTz = this.builtInConfig.nextRunAt?.toLocaleString('zh-CN', { timeZone: timezone });
     console.log(`[BuiltIn Scheduler] 下次执行时间: ${nextRunInTz}`);
   }
