@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { getSupabaseClient } from '../src/storage/database/supabase-client';
-import { formatBeijingTime, formatBeijingTimeShort } from '../utils/formatTime';
+import { formatBeijingTime, formatBeijingTimeShort, getCurrentBeijingDate } from '../utils/formatTime';
 
 const router = Router();
 
@@ -43,6 +43,84 @@ router.get('/api/health', async (req, res) => {
       error: error instanceof Error ? error.message : 'unknown',
       supabaseUrl: process.env.COZE_SUPABASE_URL ? 'configured' : 'missing',
     });
+  }
+});
+
+// ==================== 外部定时触发接口 ====================
+
+// 外部定时触发接口（供 cron-job.org 等外部服务调用）
+router.get('/api/external/trigger', async (req, res) => {
+  const apiKey = req.query.key as string;
+  
+  // 简单的 API Key 验证
+  // 从环境变量读取配置的 API Key
+  const validKey = process.env.EXTERNAL_TRIGGER_KEY;
+  
+  if (validKey && apiKey !== validKey) {
+    return res.status(401).json({ error: '无效的 API Key' });
+  }
+  
+  try {
+    const client = getSupabaseClient();
+    
+    // 获取活跃的工作流配置
+    const { data: configs, error: configError } = await client
+      .from('workflow_configs')
+      .select('*')
+      .eq('is_active', true)
+      .limit(1);
+    
+    if (configError || !configs || configs.length === 0) {
+      return res.status(404).json({ error: '未找到活跃的工作流配置' });
+    }
+    
+    const config = configs[0];
+    const currentDate = getCurrentBeijingDate();
+    
+    // 创建执行日志
+    const { data: logData, error: logError } = await client
+      .from('workflow_logs')
+      .insert({
+        input_date: currentDate,
+        input_config_id: config.id,
+        execution_type: 'external',
+        status: 'running',
+        input_params: JSON.stringify({
+          current_date: currentDate,
+          source: 'external_trigger',
+        }),
+      })
+      .select()
+      .single();
+    
+    if (logError) {
+      console.error('[External Trigger] 创建日志失败:', logError);
+      return res.status(500).json({ error: '创建执行日志失败' });
+    }
+    
+    console.log(`[External Trigger] 触发工作流执行，日期: ${currentDate}，logId: ${logData.id}`);
+    
+    // 异步执行工作流
+    executeWorkflowAsync({
+      logId: logData.id,
+      currentDate,
+      apiKey: config.api_key,
+      webhookUrl: config.webhook_url || undefined,
+      workflowId: config.workflow_id || undefined,
+    }).catch(err => {
+      console.error('[External Trigger] 工作流执行失败:', err);
+    });
+    
+    res.json({
+      success: true,
+      message: '工作流已触发',
+      logId: logData.id,
+      executionDate: currentDate,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error('[External Trigger] Error:', error);
+    res.status(500).json({ error: error instanceof Error ? error.message : '触发失败' });
   }
 });
 
