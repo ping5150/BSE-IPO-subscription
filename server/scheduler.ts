@@ -54,14 +54,18 @@ interface BuiltinSchedulerState {
 /**
  * 定时任务调度器
  * 包含：
- * 1. 内置定时任务：固定每天6点执行（不可配置）
+ * 1. 内置定时任务：每天 6:00、8:30、18:00 执行（不可配置）
  * 2. 可配置定时任务：从数据库读取配置
  */
 export class WorkflowScheduler {
-  // 内置定时任务（每天6点）
-  private builtInTask: ScheduledTask | null = null;
+  // 内置定时任务（多个时间点）
+  private builtInTasks: ScheduledTask[] = [];
+  private builtInSchedules = [
+    { cron: '0 6 * * *', name: '早班 06:00' },
+    { cron: '30 8 * * *', name: '上午 08:30' },
+    { cron: '0 18 * * *', name: '晚班 18:00' },
+  ];
   private builtInConfig = {
-    cronExpression: '0 6 * * *',
     timezone: 'Asia/Shanghai',
     lastRunAt: null as Date | null,
     nextRunAt: null as Date | null,
@@ -118,37 +122,42 @@ export class WorkflowScheduler {
       console.error('[BuiltIn Scheduler] 加载状态出错:', error);
     }
 
-    // 启动定时任务
-    await this.startBuiltInTask();
+    // 启动多个内置定时任务
+    await this.startBuiltInTasks();
   }
 
   /**
-   * 启动内置定时任务（每天6点）
+   * 启动多个内置定时任务
    */
-  private async startBuiltInTask() {
-    const { cronExpression, timezone } = this.builtInConfig;
+  private async startBuiltInTasks() {
+    const timezone = this.builtInConfig.timezone;
     
-    // 计算下次执行时间
-    this.builtInConfig.nextRunAt = this.getNextRunTime(cronExpression, timezone);
-    
-    // 检查是否需要在启动时立即执行
+    // 检查是否需要在启动时立即执行（补执行）
     await this.checkAndExecuteOnStartup();
     
-    this.builtInTask = cron.schedule(cronExpression, async () => {
-      const now = new Date();
-      const nowInTz = now.toLocaleString('zh-CN', { timeZone: timezone });
-      console.log(`[BuiltIn Scheduler] ===== 内置定时任务触发 =====`);
-      console.log(`[BuiltIn Scheduler] 触发时间(${timezone}): ${nowInTz}`);
+    // 为每个时间点创建定时任务
+    for (const schedule of this.builtInSchedules) {
+      const task = cron.schedule(schedule.cron, async () => {
+        const now = new Date();
+        const nowInTz = now.toLocaleString('zh-CN', { timeZone: timezone });
+        console.log(`[BuiltIn Scheduler] ===== ${schedule.name} 触发 =====`);
+        console.log(`[BuiltIn Scheduler] 触发时间(${timezone}): ${nowInTz}`);
+        
+        await this.executeBuiltInTask();
+      }, {
+        timezone: timezone,
+      });
       
-      await this.executeBuiltInTask();
-    }, {
-      timezone: timezone,
-    });
+      this.builtInTasks.push(task);
+      console.log(`[BuiltIn Scheduler] 已注册 ${schedule.name} 定时任务`);
+    }
 
+    // 计算下次执行时间
+    this.builtInConfig.nextRunAt = this.getNextRunTime(this.builtInSchedules[0].cron, timezone);
     const nextRunInTz = this.builtInConfig.nextRunAt?.toLocaleString('zh-CN', { timeZone: timezone });
     console.log(`[BuiltIn Scheduler] ===== 内置定时任务已启动 =====`);
-    console.log(`[BuiltIn Scheduler] Cron: ${cronExpression}`);
     console.log(`[BuiltIn Scheduler] 时区: ${timezone}`);
+    console.log(`[BuiltIn Scheduler] 执行时间点: 06:00、08:30、18:00`);
     console.log(`[BuiltIn Scheduler] 下次执行: ${nextRunInTz}`);
   }
 
@@ -531,10 +540,12 @@ export class WorkflowScheduler {
    * 停止所有定时任务
    */
   stop() {
-    if (this.builtInTask) {
-      this.builtInTask.stop();
-      this.builtInTask = null;
+    // 停止所有内置定时任务
+    for (const task of this.builtInTasks) {
+      task.stop();
     }
+    this.builtInTasks = [];
+    
     if (this.scheduledTask) {
       this.scheduledTask.stop();
       this.scheduledTask = null;
@@ -576,7 +587,7 @@ export class WorkflowScheduler {
     // 内置定时任务
     builtIn: {
       isRunning: boolean;
-      cronExpression: string;
+      cronExpressions: string[];
       timezone: string;
       nextRunAt: string | null;
       lastRunAt: string | null;
@@ -599,8 +610,8 @@ export class WorkflowScheduler {
   } {
     return {
       builtIn: {
-        isRunning: this.builtInTask !== null,
-        cronExpression: this.builtInConfig.cronExpression,
+        isRunning: this.builtInTasks.length > 0,
+        cronExpressions: this.builtInSchedules.map(s => s.cron),
         timezone: this.builtInConfig.timezone,
         nextRunAt: this.builtInConfig.nextRunAt?.toISOString() || null,
         lastRunAt: this.builtInConfig.lastRunAt?.toISOString() || null,
